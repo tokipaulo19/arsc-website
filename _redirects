@@ -1,0 +1,6 @@
+# Preserve the shared role-portfolio links after moving to the employer-facing path.
+/admin/nico/ads/ /admin/nico/portfolio/ads/ 301
+/admin/nico/ads /admin/nico/portfolio/ads/ 301
+/nico/performance/ /admin/nico/portfolio/ads/ 301
+/nico/performance /admin/nico/portfolio/ads/ 301
+/nico/performance/Nico-Paulo-Bacay-Performance-Marketing-CV.pdf /admin/nico/portfolio/ads/Nico-Paulo-Bacay-Performance-Marketing-CV.pdf 301

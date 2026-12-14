@@ -1,0 +1,8 @@
+# Keep fictional demo sites and their assets public, but out of search indexes.
+# /samples/ must remain crawlable in robots.txt so crawlers see this directive.
+/samples/*
+  X-Robots-Tag: noindex
+
+# Keep the role-focused portfolio and its assets out of search indexes.
+/admin/nico/portfolio/ads/*
+  X-Robots-Tag: noindex, nofollow
