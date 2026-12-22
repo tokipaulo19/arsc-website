@@ -1,4 +1,4 @@
-import { DASHBOARD_CONFIG } from "./config.js?v=20260929-account";
+import { DASHBOARD_CONFIG } from "./config.js?v=20261222-calendar";
 
 export function parseCSV(text) {
   const rows = [];
@@ -82,6 +82,28 @@ export async function loadKajabiStatus() {
     throw new Error("Kajabi status does not match the expected contract.");
   }
   return status;
+}
+
+export async function loadCalendarFeed() {
+  if (!DASHBOARD_CONFIG.calendarEndpoint) {
+    return {
+      source: "placeholder",
+      status: "not_connected",
+      synced_at: null,
+      events: [],
+    };
+  }
+  const response = await retry(() => fetchWithTimeout(DASHBOARD_CONFIG.calendarEndpoint));
+  const payload = await response.json();
+  if (!payload || !Array.isArray(payload.events)) {
+    throw new Error("Calendar payload does not match the expected contract.");
+  }
+  return {
+    source: payload.source === "clickup" ? "clickup" : "placeholder",
+    status: payload.status ?? "ok",
+    synced_at: payload.synced_at ?? null,
+    events: payload.events,
+  };
 }
 
 async function fetchCompetitorCSV(path, optional = false) {

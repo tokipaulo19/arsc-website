@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   aggregatePosts,
   aggregateWebActivity,
+  aggregateManychatActivity,
   buildCsv,
   buildPostRows,
   enrichRates,
@@ -177,4 +178,16 @@ test("reporting period follows today's reporting timezone even when Meta is stal
   assert.equal(date, "2026-10-19");
   assert.equal(getPeriodRange("14", date).end, "2026-10-19");
   assert.equal(getPeriodRange("previous-month", date).end, "2026-09-30");
+});
+
+test('custom ManyChat measurements remain distinct from native sends and CTR', () => {
+  const rows = [
+    { snapshot_date: '2026-10-19', post_id: null, tracked_link_recipients: 5, tracked_link_clickers: 2 },
+    { snapshot_date: '2026-10-18', post_id: null, tracked_link_recipients: 4, tracked_link_clickers: 1 },
+  ];
+  const totals = aggregateManychatActivity(rows, { start: '2026-10-19', end: '2026-10-19' });
+  assert.equal(totals.tracked_link_response_rate, 40);
+  assert.equal(totals.automation_sends, undefined);
+  assert.equal(aggregateManychatActivity(rows, { start: '2026-10-19', end: '2026-10-19' }, { platform: 'facebook' }).tracked_link_recipients, null);
+  assert.equal(aggregateManychatActivity(rows, { start: '2026-10-19', end: '2026-10-19' }, { format: 'reel' }).tracked_link_recipients, null);
 });

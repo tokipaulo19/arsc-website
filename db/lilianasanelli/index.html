@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&amp;family=Montserrat:wght@600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20260929-account">
+  <link rel="stylesheet" href="styles.css?v=20261222-calendar">
 </head>
 <body>
   <a class="skip-link" href="#dashboardContent">Skip to dashboard content</a>
@@ -38,6 +38,7 @@
         <button id="tab-content" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-content" data-tab="content"><span>02</span> Posts</button>
         <button id="tab-brands" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-brands" data-tab="brands"><span>03</span> Brand accounts</button>
         <button id="tab-sources" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-sources" data-tab="sources"><span>04</span> Data sources</button>
+        <button id="tab-calendar" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-calendar" data-tab="calendar"><span>05</span> Calendar</button>
       </nav>
       <p id="accountAvailabilityNote" class="privacy-note"><strong>What is live?</strong> Public Instagram follower and post totals for connected Liliana Sanelli brands. Unconnected insights show no values.</p>
     </aside>
@@ -56,46 +57,54 @@
         </div>
       </section>
 
+      <section id="dataTruthBanner" class="data-truth is-verified" aria-labelledby="dataTruthTitle">
+        <div>
+          <span class="truth-badge">Data policy</span>
+          <h2 id="dataTruthTitle">No sample or estimated figures are displayed.</h2>
+          <p id="dataTruthDescription">Post performance comes directly from Meta. Unsupported metrics remain N/A instead of being estimated.</p>
+        </div>
+        <button id="dataTruthAction" class="button button-outline" type="button" data-open-tab="content">View real post data</button>
+      </section>
+
       <details id="reportingControls" class="control-panel" aria-labelledby="filtersTitle">
-        <summary><span><strong id="filterSummary">Last 30 days</strong><small>Change dates or narrow the results</small></span><span aria-hidden="true">Filters +</span></summary>
+        <summary>
+          <span><strong id="filterSummary">Last 30 days</strong><small>Change dates or narrow the results</small></span>
+          <span class="control-toggle-label" aria-hidden="true">Filters</span>
+        </summary>
         <div class="control-panel-body">
-        <div class="control-heading">
-          <div>
-            <p class="eyebrow" id="filtersTitle">Reporting controls</p>
-            <p>All views compare with the immediately preceding equal-length period.</p>
+          <div class="control-heading">
+            <div>
+              <p class="eyebrow" id="filtersTitle">Reporting controls</p>
+              <p>All views compare with the immediately preceding equal-length period.</p>
+            </div>
+            <button class="text-button" id="resetFilters" type="button">Reset filters</button>
           </div>
-          <button class="text-button" id="resetFilters" type="button">Reset filters</button>
-        </div>
-        <div class="control-grid">
-          <label>Period
-            <select id="periodPreset">
-              <option value="14">Last 14 days</option>
-              <option value="30" selected>Last 30 days</option>
-              <option value="mtd">Month to date</option>
-              <option value="previous-month">Previous calendar month</option>
-              <option value="custom">Custom range</option>
-            </select>
-          </label>
-          <label>Platform
-            <select id="platformFilter"><option value="all">All platforms</option></select>
-          </label>
-          <label>Format
-            <select id="formatFilter"><option value="all">All formats</option></select>
-          </label>
-        </div>
-        <div id="customRange" class="custom-range" hidden>
-          <label>Start date <input id="customStart" type="date"></label>
-          <label>End date <input id="customEnd" type="date"></label>
-          <button class="button button-dark" id="applyCustomRange" type="button">Apply range</button>
-        </div>
+          <div class="control-grid">
+            <label>Period
+              <select id="periodPreset">
+                <option value="14">Last 14 days</option>
+                <option value="30" selected>Last 30 days</option>
+                <option value="mtd">Month to date</option>
+                <option value="previous-month">Previous calendar month</option>
+                <option value="custom">Custom range</option>
+              </select>
+            </label>
+            <label id="platformFilterField">Platform
+              <select id="platformFilter"><option value="all">All platforms</option></select>
+            </label>
+            <label>Format
+              <select id="formatFilter"><option value="all">All formats</option></select>
+            </label>
+          </div>
+          <div id="customRange" class="custom-range" hidden>
+            <label>Start date <input id="customStart" type="date"></label>
+            <label>End date <input id="customEnd" type="date"></label>
+            <button class="button button-dark" id="applyCustomRange" type="button">Apply range</button>
+          </div>
         </div>
       </details>
 
-      <section class="data-truth is-verified" aria-labelledby="dataTruthTitle">
-        <div><span class="truth-badge">Data policy</span><h2 id="dataTruthTitle">No sample or estimated figures are displayed.</h2><p id="dataTruthDescription">Post performance comes directly from Meta. Unsupported metrics remain N/A instead of being estimated.</p></div>
-        <button id="dataTruthAction" class="button button-outline" type="button" data-open-tab="content">View real post data</button>
-      </section>
-      <details class="source-details">
+      <details id="sourceDetails" class="source-details">
         <summary>Technical data status</summary>
         <section id="sourceStatus" class="source-strip" aria-label="Data source status" aria-live="polite"><p>Checking data sources…</p></section>
       </details>
@@ -104,18 +113,18 @@
 
       <div id="loadingState" class="loading-state" role="status"><span class="loading-mark" aria-hidden="true"></span><p>Setting the table for your report…</p></div>
 
-      <section id="panel-overview" class="tab-panel" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+      <section id="panel-overview" class="tab-panel" role="tabpanel" aria-labelledby="tab-overview" tabindex="-1">
         <div class="section-heading"><div><p class="eyebrow">Current status</p><h2>Verified data only</h2></div><p>Reporting areas appear only after a real source is connected.</p></div>
         <div id="primaryKpis" class="kpi-grid primary-kpis"></div>
         <div id="simpleStory" class="simple-story" aria-label="Plain-language interpretation"></div>
         <div id="overviewInsights" class="overview-grid">
-          <article class="panel panel-wide"><div class="panel-heading"><div><p class="eyebrow">What changed?</p><h3>Reach and engagement over time</h3></div></div><div class="chart-frame"><canvas id="overviewTrendChart" role="img" aria-label="Daily reach and engagement trend"></canvas></div><p id="overviewTrendSummary" class="chart-summary"></p></article>
+          <article class="panel panel-wide"><div class="panel-heading"><div><p class="eyebrow">What changed?</p><h3>Reach and engagement over time</h3></div><span class="soft-label">Hover a point for post detail</span></div><div class="chart-frame"><canvas id="overviewTrendChart" role="img" aria-label="Daily reach and engagement trend"></canvas></div><p id="overviewTrendSummary" class="chart-summary"></p></article>
           <article class="panel next-step-panel"><div class="panel-heading"><div><p class="eyebrow">Next step</p><h3>What should we do?</h3></div></div><div id="nextAction"></div></article>
         </div>
-        <details id="overviewDetails" class="detail-disclosure"><summary>Show all supporting numbers</summary><article class="panel"><div class="panel-heading"><div><p class="eyebrow">More detail</p><h3>Supporting metrics</h3></div><span class="soft-label">Missing values show N/A</span></div><div id="secondaryMetrics" class="secondary-grid"></div><div class="detail-funnel"><h3>Audience to action</h3><div id="funnel" class="funnel"></div><p class="context-note">Aggregate stages only; this does not imply user-level attribution.</p></div></article></details>
+        <details id="overviewDetails" class="detail-disclosure"><summary>Show all supporting numbers</summary><article class="panel"><div class="panel-heading"><div><p class="eyebrow">More detail</p><h3>Supporting metrics</h3></div><span class="soft-label">Missing values show N/A</span></div><div id="secondaryMetrics" class="secondary-grid"></div><div class="detail-funnel"><h3>Audience to action</h3><div id="funnel" class="funnel"></div><p id="funnelContextNote" class="context-note">Aggregate stages only; this does not imply user-level attribution.</p></div></article></details>
       </section>
 
-      <section id="panel-content" class="tab-panel" role="tabpanel" aria-labelledby="tab-content" tabindex="0" hidden>
+      <section id="panel-content" class="tab-panel" role="tabpanel" aria-labelledby="tab-content" tabindex="-1" hidden>
         <div class="section-heading"><div><p id="contentEyebrow" class="eyebrow">Verified Meta connection</p><h2 id="contentHeading">The Giving Table post performance</h2></div><p id="contentDescription">Each post title opens its individual Instagram post. Metrics are lifetime values captured in the latest automatic refresh.</p></div>
         <div class="content-toolbar">
           <label class="search-field">Find a post<input id="postSearch" type="search" placeholder="Search title or format"></label>
@@ -125,38 +134,78 @@
         <div id="contentSummary" class="compact-stats" aria-label="Post highlights"></div>
         <article class="panel table-panel">
           <div class="panel-heading"><div><p class="eyebrow">Per-post detail</p><h3>Real Instagram results</h3></div><span id="contentTableCount" class="soft-label"></span></div>
+          <p class="table-scroll-hint">Swipe or scroll horizontally to inspect all metrics.</p>
           <div class="table-wrap" role="region" aria-label="Post performance table" tabindex="0">
             <table class="data-table content-table"><thead><tr id="contentTableHead"></tr></thead><tbody id="contentTableBody"></tbody></table>
           </div>
         </article>
       </section>
 
-      <section id="panel-brands" class="tab-panel" role="tabpanel" aria-labelledby="tab-brands" tabindex="0" hidden>
+      <section id="panel-brands" class="tab-panel" role="tabpanel" aria-labelledby="tab-brands" tabindex="-1" hidden>
         <div class="section-heading"><div><p class="eyebrow">Liliana's portfolio</p><h2>Brand accounts</h2></div><p>Switch between owned brands to see the latest public Instagram follower and posting totals.</p></div>
         <div class="brand-switcher"><div><span class="brand-switcher-label">Selected account</span><strong id="selectedBrandName">The Giving Table</strong></div><span id="brandConnectionState" class="connection-label">Checking connection</span></div>
         <div id="competitorStatus" class="inline-status" aria-live="polite">Loading the live brand account tracker…</div>
         <div id="competitorDashboard" hidden>
           <div id="competitorKpis" class="kpi-grid competitor-kpis"></div>
           <div class="competitor-layout">
-            <article class="panel"><div class="panel-heading"><div><p class="eyebrow">Follower history</p><h3 id="brandChartTitle">Selected brand</h3></div></div><div class="chart-frame"><canvas id="competitorTrendChart" role="img" aria-label="Selected brand follower history chart"></canvas></div><p id="competitorChartSummary" class="chart-summary"></p></article>
+            <article class="panel"><div class="panel-heading"><div><p class="eyebrow">Follower history</p><h3 id="brandChartTitle">Selected brand</h3></div><span class="soft-label">Hover a point for exact totals</span></div><div class="chart-frame"><canvas id="competitorTrendChart" role="img" aria-label="Selected brand follower history chart"></canvas></div><p id="competitorChartSummary" class="chart-summary"></p></article>
             <article class="panel"><div class="panel-heading"><div><p class="eyebrow">Account status</p><h3>What is available?</h3></div></div><div id="competitorGrowth" class="feature-stat"></div></article>
           </div>
-          <article class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">Portfolio overview</p><h3>All owned brand accounts</h3></div><span id="competitorCount" class="soft-label"></span></div><div class="table-wrap" role="region" aria-label="Owned brand account overview" tabindex="0"><table class="data-table"><thead><tr><th>Brand</th><th>Connection</th><th>Followers</th><th>Total posts</th><th>New posts</th><th>30-day growth</th></tr></thead><tbody id="competitorRows"></tbody></table></div></article>
+          <article class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">Portfolio overview</p><h3>All owned brand accounts</h3></div><span id="competitorCount" class="soft-label"></span></div><p class="table-scroll-hint">Select any brand row to switch the dashboard account.</p><div class="table-wrap" role="region" aria-label="Owned brand account overview" tabindex="0"><table class="data-table brands-table"><thead><tr><th>Brand</th><th>Connection</th><th>Followers</th><th>Total posts</th><th>New posts</th><th>30-day growth</th><th>View</th></tr></thead><tbody id="competitorRows"></tbody></table></div></article>
           <div id="competitorIssues" class="notice notice-warning" hidden></div>
         </div>
       </section>
 
-      <section id="panel-sources" class="tab-panel" role="tabpanel" aria-labelledby="tab-sources" tabindex="0" hidden>
+      <section id="panel-sources" class="tab-panel" role="tabpanel" aria-labelledby="tab-sources" tabindex="-1" hidden>
         <div class="section-heading"><div><p class="eyebrow">No mystery numbers</p><h2>Where the data comes from</h2></div><p>Connected means a verified source is available. Each source states whether its refresh is automatic or manual.</p></div>
         <div class="source-ledger">
           <article class="source-card is-live"><div><span class="connection-label">Live</span><h3>Instagram brand tracker</h3></div><p>Public Instagram profile totals for The Giving Table, Perfect Events Group and EmpowHER Fund are collected weekly by an Apify scraper, saved as CSV files in GitHub, and read by this page.</p><p class="source-path">Apify → GitHub Actions → public brand CSV → this dashboard</p></article>
           <article id="metaSourceCard" class="source-card is-live"><div><span id="metaSourceState" class="connection-label is-connected">Connected</span><h3>Meta / Instagram Insights</h3></div><p id="metaSourceDescription">Post-level views, reach, likes, comments, shares and saves for The Giving Table come directly from the Meta API.</p><p id="metaSourcePath" class="source-path">Meta Graph API → Cloudflare Worker → this dashboard · automatic daily refresh</p></article>
-          <article class="source-card"><div><span class="connection-label">Not connected</span><h3>ManyChat</h3></div><p>No DM, automation, click or contact figures are displayed until ManyChat is connected.</p><p class="source-path">Needed: ManyChat API/export access and automation mapping</p></article>
+          <article class="source-card"><div><span id="manychatSourceState" class="connection-label">Checking</span><h3>ManyChat</h3></div><p id="manychatSourceDescription">Checking automatic flow tracking.</p><p class="source-path">Custom Flow Builder actions → private reporting receiver → daily aggregate</p></article>
           <article id="kajabiSourceCard" class="source-card"><div><span id="kajabiSourceState" class="connection-label">Ready</span><h3>Kajabi referral tracking</h3></div><p id="kajabiSourceDescription">The private receiver is ready and waiting for the first UTM-tagged Kajabi visit.</p><p id="kajabiSourcePath" class="source-path">UTM-tagged social link → Kajabi tracking tag → private dashboard aggregate</p></article>
-          <article class="source-card"><div><span class="connection-label">Optional</span><h3>Google Analytics (GA4)</h3></div><p>GA4 is not required to start Kajabi reporting. It can be added later if Jess needs independent website-session and campaign-attribution reporting.</p><p class="source-path">Optional later: GA4 property access and the same UTM link standard</p></article>
+          <article id="clickupSourceCard" class="source-card"><div><span id="clickupSourceState" class="connection-label">Placeholder</span><h3>ClickUp content calendar</h3></div><p id="clickupSourceDescription">05 Calendar currently displays the recurring weekly placeholder cadence. Once ClickUp sync is connected, each scheduled post will load live status, a ClickUp task link, and an assets folder link.</p><p id="clickupSourcePath" class="source-path">Planned: ClickUp API sync → private Worker endpoint → 05 Calendar</p></article>
+          <article class="source-card"><div><span class="connection-label">Optional</span><h3>Google Analytics (GA4)</h3></div><p>GA4 is not required to start Kajabi reporting. It can be added later if your team needs independent website-session and campaign-attribution reporting.</p><p class="source-path">Optional later: GA4 property access and the same UTM link standard</p></article>
           <article class="source-card"><div><span class="connection-label">Not connected</span><h3>Meta Ads</h3></div><p>No ad account is connected. Paid reporting stays empty until a real reporting connection is added.</p><p class="source-path">Needed: ad account ID and reporting access token</p></article>
         </div>
         <aside class="security-note"><strong>Why the account connections are not in this public page</strong><p>Real client analytics and provider credentials should sit behind a protected API and access control. They must not be committed to this public website repository.</p></aside>
+      </section>
+
+      <section id="panel-calendar" class="tab-panel" role="tabpanel" aria-labelledby="tab-calendar" tabindex="-1" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Publishing schedule</p>
+            <h2>Content calendar</h2>
+          </div>
+          <p>Portfolio publishing rhythm across The Giving Table, Perfect Events Group, and Kajabi. Click any day for its full rundown in time order.</p>
+        </div>
+
+        <section id="calendarSyncBanner" class="data-truth calendar-notice" aria-labelledby="calendarSyncTitle">
+          <div>
+            <span id="calendarSyncBadge" class="truth-badge">Placeholder cadence · ClickUp sync ready</span>
+            <h3 id="calendarSyncTitle">Showing placeholder weekly slots until ClickUp is connected.</h3>
+            <p id="calendarSyncDescription">Once synced with ClickUp, each post will pull live task titles, approval statuses, direct ClickUp links, and asset folder links.</p>
+          </div>
+          <span class="connection-label" id="calendarSyncPill">Placeholder</span>
+        </section>
+
+        <div class="calendar-toolbar">
+          <div class="calendar-nav-group" role="group" aria-label="Month navigation">
+            <button id="calendarPrevMonth" class="button button-outline calendar-nav-btn" type="button" aria-label="Previous month">← Prev</button>
+            <button id="calendarTodayBtn" class="button button-outline calendar-nav-btn" type="button">Today</button>
+            <button id="calendarNextMonth" class="button button-outline calendar-nav-btn" type="button" aria-label="Next month">Next →</button>
+          </div>
+
+          <div class="calendar-view-toggle" role="group" aria-label="Calendar span">
+            <button class="calendar-chip" type="button" data-calendar-span="1">1 month</button>
+            <button class="calendar-chip is-active" type="button" data-calendar-span="2">2 months</button>
+          </div>
+
+          <div id="calendarBrandFilters" class="calendar-brand-filters" role="group" aria-label="Filter calendar by brand"></div>
+        </div>
+
+        <div id="calendarLegend" class="calendar-legend" aria-label="Schedule item key"></div>
+        <div id="calendarContainer" class="calendar-months"></div>
+        <p class="calendar-footnote">Click any day for its full rundown in time order, including ClickUp task and assets folder links per post.</p>
       </section>
 
     </main>
@@ -171,11 +220,28 @@
       <article><h3>Save / comment rate</h3><p>The relevant action ÷ reach × 100.</p></article>
       <article><h3>Follows</h3><p>Per-post follows use the attribution supplied by Meta. Account-level follower totals come from the separate weekly brand tracker.</p></article>
       <article><h3>ManyChat Automation CTR</h3><p>Provider-defined CTR, or link clicks ÷ automation sends × 100 when only those inputs are available.</p></article>
+      <article><h3>Tracked link response rate</h3><p>Tracked button clickers ÷ contacts completing the link-message step × 100, counted once per contact per automation per day. Later clicks belong to the original message day. These are custom flow measurements, not Meta delivery receipts or ManyChat's native CTR.</p></article>
       <article><h3>Video completion rate</h3><p>Completions ÷ compatible video starts × 100. Video views are never substituted for completions.</p></article>
       <article><h3>Mention change</h3><p>Current mentions compared with the previous equal-length period. If the prior value is zero, only absolute change is shown.</p></article>
       <article><h3>Missing data</h3><p>N/A means the source does not supply the metric or the source is unavailable. It never means zero.</p></article>
     </div>
   </dialog>
-  <script type="module" src="app.js?v=20261019-referrals"></script>
+
+  <dialog id="calendarDayDialog" class="definitions-dialog calendar-dialog" aria-labelledby="calendarDayTitle">
+    <div class="dialog-heading">
+      <div>
+        <p id="calendarDayEyebrow" class="eyebrow">Daily rundown</p>
+        <h2 id="calendarDayTitle">Day schedule</h2>
+      </div>
+      <div class="calendar-dialog-controls">
+        <button id="calendarPrevDay" class="icon-button icon-button-sm" type="button" aria-label="Previous day">←</button>
+        <button id="calendarNextDay" class="icon-button icon-button-sm" type="button" aria-label="Next day">→</button>
+        <button id="closeCalendarDay" class="icon-button" type="button" aria-label="Close daily rundown">×</button>
+      </div>
+    </div>
+    <div id="calendarDayBody" class="calendar-day-body"></div>
+  </dialog>
+
+  <script type="module" src="app.js?v=20261222-calendar"></script>
 </body>
 </html>

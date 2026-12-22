@@ -1,0 +1,274 @@
+export const CALENDAR_BRANDS = Object.freeze([
+  { key: "all", label: "All brands", shortLabel: "All" },
+  { key: "tgt", label: "The Giving Table", shortLabel: "TGT", handle: "givingtablebylilianasanelli" },
+  { key: "peg", label: "Perfect Events Group", shortLabel: "PEG", handle: "perfecteventsoz" },
+  { key: "kajabi", label: "Kajabi Email", shortLabel: "Kajabi", handle: null },
+  { key: "empowher", label: "EmpowHER Fund", shortLabel: "EmpowHER", handle: "empowherfund" },
+]);
+
+export const CALENDAR_SLOTS = Object.freeze([
+  {
+    slot_key: "tgt-morning-reshare",
+    label: "TGT Morning reshare",
+    title: "The Giving Table morning story reshare",
+    brand: "tgt",
+    brand_label: "The Giving Table",
+    brand_handle: "givingtablebylilianasanelli",
+    channel: "Instagram Story",
+    time: "Morning",
+    sort_minutes: 510,
+    days_of_week: [2, 4, 6, 0],
+    notes: "Placeholder slot for resharing the scheduled TGT post or morning community prompt to Instagram Stories.",
+  },
+  {
+    slot_key: "kajabi-email",
+    label: "Kajabi email 10am",
+    title: "Weekly Kajabi newsletter send",
+    brand: "kajabi",
+    brand_label: "Kajabi Email",
+    brand_handle: "givingtablebylilianasanelli",
+    channel: "Kajabi Email",
+    time: "10:00 am",
+    sort_minutes: 600,
+    days_of_week: [4],
+    notes: "Placeholder slot for Thursday 10:00 am AEDT Kajabi broadcast email.",
+  },
+  {
+    slot_key: "tgt-trial-reel",
+    label: "TGT Trial reel",
+    title: "The Giving Table daily trial reel",
+    brand: "tgt",
+    brand_label: "The Giving Table",
+    brand_handle: "givingtablebylilianasanelli",
+    channel: "Instagram Trial Reel",
+    time: "Midday",
+    sort_minutes: 720,
+    days_of_week: [0, 1, 2, 3, 4, 5, 6],
+    notes: "Placeholder slot for the daily non-follower reach trial reel.",
+  },
+  {
+    slot_key: "peg-grid",
+    label: "PEG Grid 3pm",
+    title: "Perfect Events Group grid post",
+    brand: "peg",
+    brand_label: "Perfect Events Group",
+    brand_handle: "perfecteventsoz",
+    channel: "Instagram Grid",
+    time: "3:00 pm",
+    sort_minutes: 900,
+    days_of_week: [1, 3, 5, 6],
+    notes: "Placeholder slot for Perfect Events Group Instagram feed post.",
+  },
+  {
+    slot_key: "tgt-grid",
+    label: "TGT Grid 3pm",
+    title: "The Giving Table grid post",
+    brand: "tgt",
+    brand_label: "The Giving Table",
+    brand_handle: "givingtablebylilianasanelli",
+    channel: "Instagram Grid",
+    time: "3:00 pm",
+    sort_minutes: 905,
+    days_of_week: [2, 4, 6, 0],
+    notes: "Placeholder slot for The Giving Table Instagram feed post.",
+  },
+  {
+    slot_key: "peg-story-reshare",
+    label: "PEG Story reshare",
+    title: "Perfect Events Group story reshare",
+    brand: "peg",
+    brand_label: "Perfect Events Group",
+    brand_handle: "perfecteventsoz",
+    channel: "Instagram Story",
+    time: "3:30 pm",
+    sort_minutes: 930,
+    days_of_week: [1, 3, 5, 6],
+    notes: "Placeholder slot for resharing today's Perfect Events Group grid post to Stories.",
+  },
+  {
+    slot_key: "tgt-poll",
+    label: "TGT Poll 5pm",
+    title: "The Giving Table engagement poll",
+    brand: "tgt",
+    brand_label: "The Giving Table",
+    brand_handle: "givingtablebylilianasanelli",
+    channel: "Instagram Story Poll",
+    time: "5:00 pm",
+    sort_minutes: 1020,
+    days_of_week: [2, 4, 6, 0],
+    notes: "Placeholder slot for evening Instagram Story poll to drive replies and interaction.",
+  },
+]);
+
+const SLOT_BY_KEY = new Map(CALENDAR_SLOTS.map((slot) => [slot.slot_key, slot]));
+
+export const STATUS_LABELS = Object.freeze({
+  placeholder: "Placeholder",
+  not_started: "Not started",
+  filming: "Filming",
+  editing: "Editing",
+  in_review: "In review",
+  approved: "Approved",
+  scheduled: "Scheduled",
+  posted: "Posted",
+});
+
+export function sanitizeExternalUrl(value) {
+  if (!value || typeof value !== "string") return null;
+  try {
+    const parsed = new URL(value.trim());
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function formatMonthKey(year, monthIndex) {
+  return `${year}-${String(monthIndex + 1).padStart(2, "0")}`;
+}
+
+export function parseMonthKey(monthKey) {
+  const match = String(monthKey ?? "").match(/^(\d{4})-(\d{2})$/);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const monthIndex = Number(match[2]) - 1;
+  if (!Number.isInteger(year) || monthIndex < 0 || monthIndex > 11) return null;
+  return { year, monthIndex };
+}
+
+export function shiftMonth(year, monthIndex, deltaMonths) {
+  const shifted = new Date(Date.UTC(year, monthIndex + deltaMonths, 1));
+  return {
+    year: shifted.getUTCFullYear(),
+    monthIndex: shifted.getUTCMonth(),
+  };
+}
+
+export function toCalendarDateKey(year, monthIndex, day) {
+  return `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+export function normalizeCalendarEvent(raw, fallbackDate = null) {
+  if (!raw || typeof raw !== "object") return null;
+  const date = String(raw.date ?? fallbackDate ?? "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const template = SLOT_BY_KEY.get(raw.slot_key) ?? null;
+  const statusKey = String(raw.status ?? (raw.source === "clickup" ? "scheduled" : "placeholder")).toLowerCase().replaceAll(" ", "_");
+  const sortMinutes = Number.isFinite(Number(raw.sort_minutes))
+    ? Number(raw.sort_minutes)
+    : template?.sort_minutes ?? 720;
+  return {
+    id: String(raw.id ?? `${date}:${raw.slot_key ?? raw.label ?? "item"}`),
+    date,
+    time: String(raw.time ?? template?.time ?? "Flexible"),
+    sort_minutes: sortMinutes,
+    brand: String(raw.brand ?? template?.brand ?? "tgt").toLowerCase(),
+    brand_label: String(raw.brand_label ?? template?.brand_label ?? "The Giving Table"),
+    brand_handle: raw.brand_handle ?? template?.brand_handle ?? null,
+    slot_key: String(raw.slot_key ?? template?.slot_key ?? "custom"),
+    label: String(raw.label ?? template?.label ?? raw.title ?? "Scheduled item"),
+    title: String(raw.title ?? template?.title ?? raw.label ?? "Scheduled item"),
+    channel: String(raw.channel ?? template?.channel ?? "Social"),
+    status: statusKey,
+    status_label: String(raw.status_label ?? STATUS_LABELS[statusKey] ?? raw.status ?? "Scheduled"),
+    notes: String(raw.notes ?? template?.notes ?? ""),
+    clickup_url: sanitizeExternalUrl(raw.clickup_url),
+    assets_url: sanitizeExternalUrl(raw.assets_url),
+    post_permalink: sanitizeExternalUrl(raw.post_permalink),
+    source: raw.source === "clickup" ? "clickup" : "placeholder",
+  };
+}
+
+export function getPlaceholderEventsForDate(dateKey) {
+  const match = String(dateKey ?? "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return [];
+  const utcDate = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  const dayOfWeek = utcDate.getUTCDay();
+  return CALENDAR_SLOTS
+    .filter((slot) => slot.days_of_week.includes(dayOfWeek))
+    .map((slot) => normalizeCalendarEvent({
+      ...slot,
+      id: `${dateKey}:${slot.slot_key}`,
+      date: dateKey,
+      status: "placeholder",
+      source: "placeholder",
+      clickup_url: null,
+      assets_url: null,
+      post_permalink: null,
+    }))
+    .sort((a, b) => a.sort_minutes - b.sort_minutes || a.label.localeCompare(b.label));
+}
+
+export function getEventsForDate(dateKey, options = {}) {
+  const { syncedEvents = [], brandFilter = "all" } = options;
+  const syncedForDate = syncedEvents
+    .map((event) => normalizeCalendarEvent(event))
+    .filter((event) => event && event.date === dateKey);
+
+  let combined;
+  if (syncedForDate.length) {
+    const syncedSlots = new Set(syncedForDate.map((event) => event.slot_key));
+    const remainingPlaceholders = getPlaceholderEventsForDate(dateKey)
+      .filter((event) => !syncedSlots.has(event.slot_key));
+    combined = [...syncedForDate, ...remainingPlaceholders];
+  } else {
+    combined = getPlaceholderEventsForDate(dateKey);
+  }
+
+  const filtered = brandFilter && brandFilter !== "all"
+    ? combined.filter((event) => event.brand === brandFilter)
+    : combined;
+
+  return filtered.sort((a, b) => a.sort_minutes - b.sort_minutes || a.label.localeCompare(b.label));
+}
+
+export function buildMonthGrid(year, monthIndex, options = {}) {
+  const { todayKey = "", syncedEvents = [], brandFilter = "all" } = options;
+  const firstDayUtc = new Date(Date.UTC(year, monthIndex, 1));
+  const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+  // Monday-first offset: Mon=0 ... Sun=6
+  const leadingBlanks = (firstDayUtc.getUTCDay() + 6) % 7;
+  const days = [];
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const dateKey = toCalendarDateKey(year, monthIndex, day);
+    const state = todayKey
+      ? dateKey < todayKey ? "past" : dateKey === todayKey ? "today" : "upcoming"
+      : "upcoming";
+    days.push({
+      day,
+      dateKey,
+      state,
+      isToday: state === "today",
+      isPast: state === "past",
+      events: getEventsForDate(dateKey, { syncedEvents, brandFilter }),
+    });
+  }
+  const trailingBlanks = (7 - ((leadingBlanks + daysInMonth) % 7)) % 7;
+  return {
+    year,
+    monthIndex,
+    monthKey: formatMonthKey(year, monthIndex),
+    leadingBlanks,
+    trailingBlanks,
+    days,
+  };
+}
+
+export function matchPublishedPostsForDate(posts, dateKey, timezone = "Australia/Melbourne") {
+  if (!Array.isArray(posts) || !dateKey) return [];
+  const formatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  return posts.filter((post) => {
+    if (!post?.published_at) return false;
+    const parsed = new Date(post.published_at);
+    if (Number.isNaN(parsed.getTime())) return false;
+    return formatter.format(parsed) === dateKey;
+  });
+}

@@ -233,6 +233,17 @@ export function reportingDate(timezone, now = new Date()) {
   }).format(now);
 }
 
+export function aggregateManychatActivity(rows, range, filters = {}, selectedPostIds = new Set()) {
+  const records = rows.filter(row => {
+    if (!isWithin(row.snapshot_date, range.start, range.end)) return false;
+    if (filters.platform && !['all', 'instagram'].includes(filters.platform)) return false;
+    const postFilter = [filters.format, filters.pillar].some(value => value && value !== 'all');
+    return !postFilter || selectedPostIds.has(row.post_id);
+  });
+  const totals = aggregateRecords(records, ['tracked_link_recipients', 'tracked_link_clickers']);
+  return { ...totals, tracked_link_response_rate: ratioPercent(totals.tracked_link_clickers, totals.tracked_link_recipients) };
+}
+
 export function maturityEligible(row, minimumHours = 72) {
   return safeNumber(row.maturity?.hours) >= minimumHours;
 }
