@@ -1,6 +1,6 @@
-import { loadCalendarFeed, loadCompetitorData, loadReportingPayload } from "./api.js?v=20261222-calendar8";
-import { CONTENT_COLUMNS, DASHBOARD_CONFIG } from "./config.js?v=20261222-calendar8";
-import { renderLineChart } from "./charts.js?v=20261222-calendar8";
+import { loadCalendarFeed, loadCompetitorData, loadReportingPayload } from "./api.js?v=20261222-calendar9";
+import { CONTENT_COLUMNS, DASHBOARD_CONFIG } from "./config.js?v=20261222-calendar9";
+import { renderLineChart } from "./charts.js?v=20261222-calendar9";
 import {
   CALENDAR_BRANDS,
   CALENDAR_SLOTS,
@@ -10,7 +10,7 @@ import {
   matchPublishedPostsForDate,
   parseMonthKey,
   shiftMonth,
-} from "./calendar.js?v=20261222-calendar8";
+} from "./calendar.js?v=20261222-calendar9";
 import {
   addDays,
   aggregateManychatActivity,
@@ -30,7 +30,7 @@ import {
   sumRowsInRange,
   toDateKey,
   valueChange,
-} from "./metrics.js?v=20261222-calendar8";
+} from "./metrics.js?v=20261222-calendar9";
 
 const numberFormat = new Intl.NumberFormat("en-AU");
 const percentFormat = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 1 });
@@ -44,7 +44,7 @@ const BASE_CONTENT_COLUMNS = CONTENT_COLUMNS.filter((column) => [
   "title", "published_at", "format", "views", "reach", "likes", "comments", "shares", "saves", "follows_attributed", "engagement_rate",
 ].includes(column.key));
 
-const initialTodayKey = reportingDate(DASHBOARD_CONFIG.reportingTimezone);
+const initialTodayKey = reportingDate(DASHBOARD_CONFIG.calendarTimezone);
 const initialMonth = parseMonthKey(initialTodayKey.slice(0, 7)) ?? { year: 2026, monthIndex: 11 };
 
 const state = {
@@ -855,7 +855,7 @@ function renderMonthCard(year, monthIndex, todayKey) {
 
 function renderCalendar() {
   renderCalendarControls();
-  const todayKey = reportingDate(DASHBOARD_CONFIG.reportingTimezone);
+  const todayKey = reportingDate(DASHBOARD_CONFIG.calendarTimezone);
   const synced = state.calendarFeed.source === "clickup";
   byId("calendarSyncBadge").textContent = synced ? "ClickUp synced" : "Placeholder cadence · ClickUp sync ready";
   byId("calendarSyncTitle").textContent = synced
@@ -875,17 +875,17 @@ function renderCalendar() {
 
 function renderCalendarDayDialog(dateKey) {
   state.calendar.selectedDate = dateKey;
-  const todayKey = reportingDate(DASHBOARD_CONFIG.reportingTimezone);
+  const todayKey = reportingDate(DASHBOARD_CONFIG.calendarTimezone);
   const events = getEventsForDate(dateKey, {
     syncedEvents: state.calendarFeed.events,
     brandFilter: state.calendar.brandFilter,
   });
   const parsedDate = parseDateKey(dateKey);
   const dayState = dateKey < todayKey ? "Past date" : dateKey === todayKey ? "Today" : "Upcoming";
-  byId("calendarDayEyebrow").textContent = `${dayState} · Australia/Melbourne`;
+  byId("calendarDayEyebrow").textContent = `${dayState} · ${DASHBOARD_CONFIG.calendarTimezone}`;
   byId("calendarDayTitle").textContent = parsedDate ? fullDayFormat.format(parsedDate) : dateKey;
 
-  const publishedMatches = matchPublishedPostsForDate(state.fullPayload?.posts ?? [], dateKey, DASHBOARD_CONFIG.reportingTimezone);
+  const publishedMatches = matchPublishedPostsForDate(state.fullPayload?.posts ?? [], dateKey, DASHBOARD_CONFIG.calendarTimezone);
 
   const itemsHtml = events.length
     ? `<div class="rundown-list">${events.map((event) => {
@@ -1099,7 +1099,7 @@ function bindEvents() {
     persistUrlState();
   });
   byId("calendarTodayBtn").addEventListener("click", () => {
-    const today = parseMonthKey(reportingDate(DASHBOARD_CONFIG.reportingTimezone).slice(0, 7));
+    const today = parseMonthKey(reportingDate(DASHBOARD_CONFIG.calendarTimezone).slice(0, 7));
     if (today) {
       state.calendar.year = today.year;
       state.calendar.monthIndex = today.monthIndex;

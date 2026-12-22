@@ -4,6 +4,7 @@ export const DASHBOARD_CONFIG = Object.freeze({
   kajabiStatusEndpoint: "/api/kajabi/status",
   calendarEndpoint: null,
   reportingTimezone: "Australia/Melbourne",
+  calendarTimezone: "Australia/Brisbane",
   competitorDataRoot: "https://raw.githubusercontent.com/tokipaulo19/arsc-instagram-benchmarking/main",
   targetHandle: "givingtablebylilianasanelli",
   portfolioAccounts: [

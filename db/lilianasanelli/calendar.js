@@ -541,7 +541,7 @@ export function buildMonthGrid(year, monthIndex, options = {}) {
   };
 }
 
-export function matchPublishedPostsForDate(posts, dateKey, timezone = "Australia/Melbourne") {
+export function matchPublishedPostsForDate(posts, dateKey, timezone = "Australia/Brisbane") {
   if (!Array.isArray(posts) || !dateKey) return [];
   const formatter = new Intl.DateTimeFormat("en-CA", {
     timeZone: timezone,

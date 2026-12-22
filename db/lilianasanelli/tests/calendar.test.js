@@ -15,6 +15,8 @@ import {
   shiftMonth,
 } from "../calendar.js";
 import { niceAxisBounds } from "../charts.js";
+import { DASHBOARD_CONFIG } from "../config.js";
+import { reportingDate } from "../metrics.js";
 
 test("placeholder weekly cadence matches the recurring TGT, PEG and Kajabi slots in chronological order", () => {
   // Monday (2026-12-07)
@@ -135,7 +137,16 @@ test("ClickUp synced events merge cleanly with placeholder cadence and sanitize 
   assert.equal(normalizeCalendarEvent(null), null);
 });
 
-test("calendar brand filter isolates brand schedules and matches published posts by Melbourne date", () => {
+test("calendar brand filter isolates brand schedules and uses Australia/Brisbane timezone by default", async () => {
+  assert.equal(DASHBOARD_CONFIG.calendarTimezone, "Australia/Brisbane");
+  assert.equal(
+    reportingDate(DASHBOARD_CONFIG.calendarTimezone, new Date("2026-12-22T13:58:00Z")),
+    "2026-12-22",
+  );
+  assert.equal(
+    reportingDate("Australia/Melbourne", new Date("2026-12-22T13:58:00Z")),
+    "2026-12-23",
+  );
   assert.deepEqual(
     getEventsForDate("2026-12-28", { brandFilter: "peg" }).map((event) => event.label),
     ["PEG Grid: Approved", "PEG Story reshare"],
@@ -164,16 +175,20 @@ test("calendar brand filter isolates brand schedules and matches published posts
     getEventsForDate("2026-12-26", { brandFilter: "empowher" }),
     [],
   );
-  const matches = matchPublishedPostsForDate(
-    [
-      { post_id: "1", post_title: "Morning post", published_at: "2026-12-21T23:00:00Z" }, // 2026-12-22 10:00 AEDT
-      { post_id: "2", post_title: "Earlier post", published_at: "2026-12-20T05:00:00Z" },
-    ],
-    "2026-12-22",
-    "Australia/Melbourne",
-  );
-  assert.equal(matches.length, 1);
-  assert.equal(matches[0].post_id, "1");
+  const lateNightPost = [
+    { post_id: "late", post_title: "Late night post", published_at: "2026-12-22T13:58:00Z" }, // 23:58 AEST / 00:58 AEDT
+    { post_id: "1", post_title: "Morning post", published_at: "2026-12-21T23:00:00Z" }, // 09:00 AEST
+    { post_id: "2", post_title: "Earlier post", published_at: "2026-12-20T05:00:00Z" },
+  ];
+  const matches = matchPublishedPostsForDate(lateNightPost, "2026-12-22");
+  assert.deepEqual(matches.map((post) => post.post_id), ["late", "1"]);
+  assert.deepEqual(matchPublishedPostsForDate(lateNightPost, "2026-12-23"), []);
+
+  const calendarSource = await readFile(new URL("../calendar.js", import.meta.url), "utf8");
+  assert.doesNotMatch(calendarSource, /Australia\/Melbourne/);
+  const appSource = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  assert.doesNotMatch(appSource, /Australia\/Melbourne/);
+  assert.match(appSource, /byId\("calendarDayEyebrow"\)\.textContent = `\$\{dayState\} · \$\{DASHBOARD_CONFIG\.calendarTimezone\}`/);
 });
 
 test("niceAxisBounds produces clean integer ticks without fractional steps", () => {
