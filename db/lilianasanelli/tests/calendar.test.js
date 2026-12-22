@@ -20,37 +20,37 @@ test("placeholder weekly cadence matches the recurring TGT, PEG and Kajabi slots
   // Monday (2026-12-07)
   assert.deepEqual(
     getPlaceholderEventsForDate("2026-12-07").map((event) => event.label),
-    ["TGT Trial reel", "PEG Grid 3pm", "PEG Story reshare"],
+    ["TGT Trial Reel", "PEG Grid 3pm", "PEG Story reshare"],
   );
   // Tuesday (2026-12-22)
   assert.deepEqual(
     getPlaceholderEventsForDate("2026-12-22").map((event) => event.label),
-    ["TGT Grid 7am", "TGT Story reshare 7:05am", "LinkedIn post", "TGT Trial reel", "TGT Poll 5pm"],
+    ["TGT Grid 7am", "TGT Story reshare 7:05am", "LinkedIn post", "TGT Trial Reel", "TGT Poll 5pm"],
   );
   // Wednesday (2026-12-02)
   assert.deepEqual(
     getPlaceholderEventsForDate("2026-12-02").map((event) => event.label),
-    ["TGT Trial reel", "PEG Grid 3pm", "PEG Story reshare"],
+    ["TGT Trial Reel", "PEG Grid 3pm", "PEG Story reshare"],
   );
   // Thursday (2026-12-03)
   assert.deepEqual(
     getPlaceholderEventsForDate("2026-12-03").map((event) => event.label),
-    ["TGT Grid 7am", "TGT Story reshare 7:05am", "LinkedIn post", "Kajabi email 10am", "TGT Trial reel", "TGT Poll 5pm"],
+    ["TGT Grid 7am", "TGT Story reshare 7:05am", "LinkedIn post", "Kajabi email 10am", "TGT Trial Reel", "TGT Poll 5pm"],
   );
   // Friday (2026-12-04)
   assert.deepEqual(
     getPlaceholderEventsForDate("2026-12-04").map((event) => event.label),
-    ["TGT Trial reel", "PEG Grid 3pm", "PEG Story reshare"],
+    ["TGT Trial Reel", "PEG Grid 3pm", "PEG Story reshare"],
   );
   // Saturday (2026-12-05)
   assert.deepEqual(
     getPlaceholderEventsForDate("2026-12-05").map((event) => event.label),
-    ["TGT Grid 7am", "TGT Story reshare 7:05am", "LinkedIn post", "TGT Trial reel", "PEG Grid 3pm", "PEG Story reshare", "TGT Poll 5pm"],
+    ["TGT Grid 7am", "TGT Story reshare 7:05am", "LinkedIn post", "TGT Trial Reel", "PEG Grid 3pm", "PEG Story reshare", "TGT Poll 5pm"],
   );
   // Sunday (2026-12-06)
   assert.deepEqual(
     getPlaceholderEventsForDate("2026-12-06").map((event) => event.label),
-    ["TGT Grid 7am", "TGT Story reshare 7:05am", "TGT Trial reel", "TGT Poll 5pm"],
+    ["TGT Grid 7am", "TGT Story reshare 7:05am", "TGT Trial Reel", "TGT Poll 5pm"],
   );
   const tgtGridSlot = CALENDAR_SLOTS.find((slot) => slot.slot_key === "tgt-grid");
   assert.equal(tgtGridSlot.label, "TGT Grid 7am");
@@ -66,6 +66,16 @@ test("placeholder weekly cadence matches the recurring TGT, PEG and Kajabi slots
   const pegGridSlot = CALENDAR_SLOTS.find((slot) => slot.slot_key === "peg-grid");
   assert.equal(pegGridSlot.time, "3:00 pm");
   assert.equal(pegGridSlot.sort_minutes, 900);
+  const trialReelSlot = CALENDAR_SLOTS.find((slot) => slot.slot_key === "tgt-trial-reel");
+  assert.equal(trialReelSlot.brand, "tgt");
+  assert.equal(trialReelSlot.label, "TGT Trial Reel");
+  assert.deepEqual(trialReelSlot.days_of_week, [0, 1, 2, 3, 4, 5, 6]);
+  assert.equal(trialReelSlot.time, "1:00 pm");
+  assert.equal(trialReelSlot.sort_minutes, 780);
+  assert.equal(
+    trialReelSlot.notes,
+    "Daily Instagram Trial Reel on @givingtablebylilianasanelli (Instagram only, Facebook share turned off).",
+  );
 });
 
 test("December 2026 and January 2027 grids align Monday-first and mark past, today and upcoming dates", () => {
@@ -140,7 +150,7 @@ test("calendar brand filter isolates brand schedules and matches published posts
   );
   assert.deepEqual(
     getEventsForDate("2026-12-26", { brandFilter: "tgt" }).map((event) => event.label),
-    ["TGT Grid: Approved", "TGT Story reshare 7:05am", "TGT Trial reel", "TGT Poll 5pm"],
+    ["TGT Grid: Approved", "TGT Story reshare 7:05am", "TGT Trial Reel", "TGT Poll 5pm"],
   );
   assert.deepEqual(
     getEventsForDate("2026-12-26", { brandFilter: "linkedin" }).map((event) => event.label),
@@ -185,11 +195,11 @@ test("dashboard HTML keeps a single h1, unique IDs, and includes 05 Calendar", a
   assert.ok(ids.includes("calendarDayDialog"));
 });
 
-test("fifteen verified dated entries replace matching slots cleanly with source clickup and no duplicates", () => {
-  assert.equal(CALENDAR_DATED_EVENTS.length, 15);
+test("seventeen verified dated entries replace matching slots cleanly with source clickup and no duplicates", () => {
+  assert.equal(CALENDAR_DATED_EVENTS.length, 17);
 
   const slotPairs = CALENDAR_DATED_EVENTS.map((event) => `${event.date}:${event.slot_key}`);
-  assert.equal(new Set(slotPairs).size, 15, "duplicate (date, slot_key) in CALENDAR_DATED_EVENTS");
+  assert.equal(new Set(slotPairs).size, 17, "duplicate (date, slot_key) in CALENDAR_DATED_EVENTS");
   assert.ok(
     CALENDAR_DATED_EVENTS.every((event) => event.source === "clickup"),
     "all dated entries must set source to clickup",
@@ -197,6 +207,10 @@ test("fifteen verified dated entries replace matching slots cleanly with source 
   assert.ok(
     CALENDAR_DATED_EVENTS.every((event) => !/jess\s*-\s*for review/i.test(JSON.stringify(event))),
     "no Jess - For Review items may be included",
+  );
+  assert.ok(
+    CALENDAR_DATED_EVENTS.every((event) => !/14z97xgp2hq|it's giving tuesday/i.test(JSON.stringify(event))),
+    "It's Giving Tuesday (14z97xgp2hq) must not be included",
   );
 
   // Verify no duplicate slot_keys across every day of December 2026 and January 2027
@@ -211,7 +225,7 @@ test("fifteen verified dated entries replace matching slots cleanly with source 
   const dec20 = getEventsForDate("2026-12-20");
   assert.deepEqual(
     dec20.map((event) => event.label),
-    ["TGT Story reshare 7:05am", "TGT Trial reel", "TGT Grid: Live", "TGT Poll 5pm"],
+    ["TGT Story reshare 7:05am", "TGT Trial Reel", "TGT Grid: Live", "TGT Poll 5pm"],
   );
   const dec20Live = dec20.find((event) => event.slot_key === "tgt-grid");
   assert.equal(dec20Live.title, "Why Women Still Under-Refer Other Women");
@@ -226,7 +240,7 @@ test("fifteen verified dated entries replace matching slots cleanly with source 
   const dec22 = getEventsForDate("2026-12-22");
   assert.deepEqual(
     dec22.map((event) => event.label),
-    ["TGT Story reshare 7:05am", "LinkedIn post", "TGT Trial reel", "PEG Grid: Jess", "TGT Grid: Live", "TGT Poll: Approved"],
+    ["TGT Story reshare 7:05am", "LinkedIn post", "TGT Trial Reel", "PEG Grid: Jess", "TGT Grid: Live", "TGT Poll: Approved"],
   );
   const dec22Tgt = dec22.find((event) => event.slot_key === "tgt-grid");
   assert.equal(dec22Tgt.title, "Networking to Give vs Networking to Get Carousel");
@@ -258,11 +272,22 @@ test("fifteen verified dated entries replace matching slots cleanly with source 
     ["Liliana Reel on Perfect Events Group (Jess)"],
   );
 
-  // 5. Wed 23 Dec 2026: peg-grid approved
+  // 5, 6. Wed 23 Dec 2026: tgt-trial-reel approved, peg-grid approved
   const dec23 = getEventsForDate("2026-12-23");
   assert.deepEqual(
     dec23.map((event) => event.label),
-    ["TGT Trial reel", "PEG Grid: Approved", "PEG Story reshare"],
+    ["TGT Trial Reel: Approved", "PEG Grid: Approved", "PEG Story reshare"],
+  );
+  const dec23Trial = dec23.find((event) => event.slot_key === "tgt-trial-reel");
+  assert.equal(dec23Trial.title, "Setting a table for women who give (Trial Reel, Hook A)");
+  assert.equal(dec23Trial.time, "1:00 pm");
+  assert.equal(dec23Trial.sort_minutes, 780);
+  assert.equal(dec23Trial.status, "approved");
+  assert.equal(dec23Trial.source, "clickup");
+  assert.equal(dec23Trial.clickup_url, "https://app.clickup.com/t/14z97xgp2ha");
+  assert.equal(
+    dec23Trial.notes,
+    "Approved TGT Trial Reel on @givingtablebylilianasanelli (Instagram only, Facebook share turned off). Confirm ManyChat keyword TABLE before publishing.",
   );
   const dec23Peg = dec23.find((event) => event.slot_key === "peg-grid");
   assert.equal(dec23Peg.title, "The outcome behind the event");
@@ -273,11 +298,22 @@ test("fifteen verified dated entries replace matching slots cleanly with source 
   assert.equal(dec23Peg.assets_url, "https://drive.google.com/drive/folders/1VSD35V1USe48c02F4o8urU143MJi7tjC");
   assert.equal(dec23Peg.notes, "Approved by Jess. Ready to publish on @perfecteventsoz.");
 
-  // 6. Thu 24 Dec 2026: tgt-grid scheduled
+  // 7, 8. Thu 24 Dec 2026: tgt-trial-reel approved, tgt-grid scheduled
   const dec24 = getEventsForDate("2026-12-24");
   assert.deepEqual(
     dec24.map((event) => event.label),
-    ["TGT Story reshare 7:05am", "LinkedIn post", "Kajabi email 10am", "TGT Trial reel", "TGT Grid: Scheduled", "TGT Poll 5pm"],
+    ["TGT Story reshare 7:05am", "LinkedIn post", "Kajabi email 10am", "TGT Trial Reel: Approved", "TGT Grid: Scheduled", "TGT Poll 5pm"],
+  );
+  const dec24Trial = dec24.find((event) => event.slot_key === "tgt-trial-reel");
+  assert.equal(dec24Trial.title, "Women changing the world rarely do it alone (Trial Reel)");
+  assert.equal(dec24Trial.time, "1:00 pm");
+  assert.equal(dec24Trial.sort_minutes, 780);
+  assert.equal(dec24Trial.status, "approved");
+  assert.equal(dec24Trial.source, "clickup");
+  assert.equal(dec24Trial.clickup_url, "https://app.clickup.com/t/14z97xgp2jf");
+  assert.equal(
+    dec24Trial.notes,
+    "Approved TGT Trial Reel on @givingtablebylilianasanelli (Instagram only, Facebook share turned off).",
   );
   const dec24Tgt = dec24.find((event) => event.slot_key === "tgt-grid");
   assert.equal(dec24Tgt.title, "Early Bird Ends Tomorrow (Liliana Reel)");
@@ -286,11 +322,11 @@ test("fifteen verified dated entries replace matching slots cleanly with source 
   assert.equal(dec24Tgt.source, "clickup");
   assert.equal(dec24Tgt.notes, "Christmas Eve Reel. Scheduled by Jess.");
 
-  // 7, 8. Fri 25 Dec 2026: peg-grid scheduled, tgt-grid scheduled
+  // 9, 10. Fri 25 Dec 2026: peg-grid scheduled, tgt-grid scheduled
   const dec25 = getEventsForDate("2026-12-25");
   assert.deepEqual(
     dec25.map((event) => event.label),
-    ["TGT Trial reel", "PEG Grid: Scheduled", "TGT Grid: Scheduled", "PEG Story reshare"],
+    ["TGT Trial Reel", "PEG Grid: Scheduled", "TGT Grid: Scheduled", "PEG Story reshare"],
   );
   const dec25Peg = dec25.find((event) => event.slot_key === "peg-grid");
   assert.equal(dec25Peg.title, "Perfect Events Group Christmas Day Post");
@@ -306,11 +342,11 @@ test("fifteen verified dated entries replace matching slots cleanly with source 
   assert.equal(dec25Tgt.source, "clickup");
   assert.equal(dec25Tgt.notes, "Christmas Day post scheduled by Jess.");
 
-  // 9, 10. Sat 26 Dec 2026: peg-grid approved, tgt-grid approved
+  // 11, 12. Sat 26 Dec 2026: peg-grid approved, tgt-grid approved
   const dec26 = getEventsForDate("2026-12-26");
   assert.deepEqual(
     dec26.map((event) => event.label),
-    ["TGT Grid: Approved", "TGT Story reshare 7:05am", "LinkedIn post", "TGT Trial reel", "PEG Grid: Approved", "PEG Story reshare", "TGT Poll 5pm"],
+    ["TGT Grid: Approved", "TGT Story reshare 7:05am", "LinkedIn post", "TGT Trial Reel", "PEG Grid: Approved", "PEG Story reshare", "TGT Poll 5pm"],
   );
   const dec26Peg = dec26.find((event) => event.slot_key === "peg-grid");
   assert.equal(dec26Peg.title, "What nobody tells you about event week");
@@ -330,11 +366,11 @@ test("fifteen verified dated entries replace matching slots cleanly with source 
   assert.equal(dec26Tgt.clickup_url, "https://app.clickup.com/t/14z97xgkrea");
   assert.equal(dec26Tgt.notes, "Approved by Jess. Ready to publish (set up ManyChat keyword GIVE before publishing).");
 
-  // 11. Sun 27 Dec 2026: tgt-grid approved
+  // 13. Sun 27 Dec 2026: tgt-grid approved
   const dec27 = getEventsForDate("2026-12-27");
   assert.deepEqual(
     dec27.map((event) => event.label),
-    ["TGT Grid: Approved", "TGT Story reshare 7:05am", "TGT Trial reel", "TGT Poll 5pm"],
+    ["TGT Grid: Approved", "TGT Story reshare 7:05am", "TGT Trial Reel", "TGT Poll 5pm"],
   );
   const dec27Tgt = dec27.find((event) => event.slot_key === "tgt-grid");
   assert.equal(dec27Tgt.title, "LOOP: Your 2027 Intention Carousel");
@@ -346,11 +382,11 @@ test("fifteen verified dated entries replace matching slots cleanly with source 
   assert.equal(dec27Tgt.assets_url, "https://drive.google.com/drive/folders/1o-QTXzPrV6YewDYQvNWGf9NLCeUQTpkT");
   assert.equal(dec27Tgt.notes, "Approved by Jess. Ready to publish (set up ManyChat keyword ROOMS before publishing).");
 
-  // 12. Tue 29 Dec 2026: tgt-grid approved
+  // 14. Tue 29 Dec 2026: tgt-grid approved
   const dec29 = getEventsForDate("2026-12-29");
   assert.deepEqual(
     dec29.map((event) => event.label),
-    ["TGT Grid: Approved", "TGT Story reshare 7:05am", "LinkedIn post", "TGT Trial reel", "TGT Poll 5pm"],
+    ["TGT Grid: Approved", "TGT Story reshare 7:05am", "LinkedIn post", "TGT Trial Reel", "TGT Poll 5pm"],
   );
   const dec29Tgt = dec29.find((event) => event.slot_key === "tgt-grid");
   assert.equal(dec29Tgt.title, "Sometimes We Need to Receive Too Reel");
@@ -362,11 +398,11 @@ test("fifteen verified dated entries replace matching slots cleanly with source 
   assert.equal(dec29Tgt.assets_url, "https://drive.google.com/drive/folders/158oyXQhc3M96PH_LfrRc22OeXITmjXAl");
   assert.equal(dec29Tgt.notes, "General TGT Reel approved by Jess on 22 Dec. Ready to publish (set up ManyChat keyword GIVE before publishing).");
 
-  // 13. Mon 28 Dec 2026: peg-grid approved
+  // 15. Mon 28 Dec 2026: peg-grid approved
   const dec28 = getEventsForDate("2026-12-28");
   assert.deepEqual(
     dec28.map((event) => event.label),
-    ["TGT Trial reel", "PEG Grid: Approved", "PEG Story reshare"],
+    ["TGT Trial Reel", "PEG Grid: Approved", "PEG Story reshare"],
   );
   const dec28Peg = dec28.find((event) => event.slot_key === "peg-grid");
   assert.equal(dec28Peg.title, "Things I wish I knew before I became an event producer");
@@ -377,11 +413,11 @@ test("fifteen verified dated entries replace matching slots cleanly with source 
   assert.equal(dec28Peg.assets_url, "https://drive.google.com/drive/folders/1J1yJ2r5BxnpKKnZIrN7O-za3fPCuDl86");
   assert.equal(dec28Peg.notes, "Approved PEG Carousel ready to publish on @perfecteventsoz.");
 
-  // 14. Thu 31 Dec 2026: tgt-grid approved
+  // 16. Thu 31 Dec 2026: tgt-grid approved
   const dec31 = getEventsForDate("2026-12-31");
   assert.deepEqual(
     dec31.map((event) => event.label),
-    ["TGT Grid: Approved", "TGT Story reshare 7:05am", "LinkedIn post", "Kajabi email 10am", "TGT Trial reel", "TGT Poll 5pm"],
+    ["TGT Grid: Approved", "TGT Story reshare 7:05am", "LinkedIn post", "Kajabi email 10am", "TGT Trial Reel", "TGT Poll 5pm"],
   );
   const dec31Tgt = dec31.find((event) => event.slot_key === "tgt-grid");
   assert.equal(dec31Tgt.title, "LOOP: Is This Room for You Carousel");
@@ -393,11 +429,11 @@ test("fifteen verified dated entries replace matching slots cleanly with source 
   assert.equal(dec31Tgt.assets_url, "https://drive.google.com/drive/folders/1Gs_jmN3aiaBt2QUdgUPWTXSunzJ4Bt2s");
   assert.equal(dec31Tgt.notes, "Approved TGT / LOOP Carousel ready to publish on @givingtablebylilianasanelli.");
 
-  // 15. Sat 2 Jan 2027: tgt-grid approved
+  // 17. Sat 2 Jan 2027: tgt-grid approved
   const jan02 = getEventsForDate("2027-01-02");
   assert.deepEqual(
     jan02.map((event) => event.label),
-    ["TGT Grid: Approved", "TGT Story reshare 7:05am", "LinkedIn post", "TGT Trial reel", "PEG Grid 3pm", "PEG Story reshare", "TGT Poll 5pm"],
+    ["TGT Grid: Approved", "TGT Story reshare 7:05am", "LinkedIn post", "TGT Trial Reel", "PEG Grid 3pm", "PEG Story reshare", "TGT Poll 5pm"],
   );
   const jan02Tgt = jan02.find((event) => event.slot_key === "tgt-grid");
   assert.equal(jan02Tgt.title, "LOOP: Save the Date Post");
@@ -408,6 +444,18 @@ test("fifteen verified dated entries replace matching slots cleanly with source 
   assert.equal(jan02Tgt.clickup_url, "https://app.clickup.com/t/14z97xgpm29");
   assert.equal(jan02Tgt.assets_url, "https://drive.google.com/drive/folders/1-A_ZJXsaefdWOUgYJfbll7euEAQQsrTo");
   assert.equal(jan02Tgt.notes, "Approved TGT / LOOP static post ready to publish on @givingtablebylilianasanelli.");
+
+  // Verify Fri 25 Dec 2026 through Tue 12 Jan 2027 keep daily TGT Trial Reel placeholders at 1:00 pm
+  for (let day = new Date(Date.UTC(2026, 11, 25)); day <= new Date(Date.UTC(2027, 0, 12)); day.setUTCDate(day.getUTCDate() + 1)) {
+    const dateKey = day.toISOString().slice(0, 10);
+    const trialEvents = getEventsForDate(dateKey).filter((event) => event.slot_key === "tgt-trial-reel");
+    assert.equal(trialEvents.length, 1, `expected exactly one tgt-trial-reel on ${dateKey}`);
+    assert.equal(trialEvents[0].source, "placeholder", `expected placeholder tgt-trial-reel on ${dateKey}`);
+    assert.equal(trialEvents[0].status, "placeholder", `expected placeholder status on ${dateKey}`);
+    assert.equal(trialEvents[0].label, "TGT Trial Reel");
+    assert.equal(trialEvents[0].time, "1:00 pm");
+    assert.equal(trialEvents[0].sort_minutes, 780);
+  }
 
   // Future non-listed date remains untouched recurring placeholders
   const jan03 = getEventsForDate("2027-01-03");
