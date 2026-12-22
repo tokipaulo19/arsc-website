@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&amp;family=Montserrat:wght@600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261222-calendar9">
+  <link rel="stylesheet" href="styles.css?v=20261222-integrations1">
 </head>
 <body>
   <a class="skip-link" href="#dashboardContent">Skip to dashboard content</a>
@@ -165,7 +165,7 @@
           <article id="kajabiSourceCard" class="source-card"><div><span id="kajabiSourceState" class="connection-label">Ready</span><h3>Kajabi referral tracking</h3></div><p id="kajabiSourceDescription">The private receiver is ready and waiting for the first UTM-tagged Kajabi visit.</p><p id="kajabiSourcePath" class="source-path">UTM-tagged social link → Kajabi tracking tag → private dashboard aggregate</p></article>
           <article id="clickupSourceCard" class="source-card"><div><span id="clickupSourceState" class="connection-label">Placeholder</span><h3>ClickUp content calendar</h3></div><p id="clickupSourceDescription">05 Calendar currently displays the recurring weekly placeholder cadence. Once ClickUp sync is connected, each scheduled post will load live status, a ClickUp task link, and an assets folder link.</p><p id="clickupSourcePath" class="source-path">Planned: ClickUp API sync → private Worker endpoint → 05 Calendar</p></article>
           <article class="source-card"><div><span class="connection-label">Optional</span><h3>Google Analytics (GA4)</h3></div><p>GA4 is not required to start Kajabi reporting. It can be added later if your team needs independent website-session and campaign-attribution reporting.</p><p class="source-path">Optional later: GA4 property access and the same UTM link standard</p></article>
-          <article class="source-card"><div><span class="connection-label">Not connected</span><h3>Meta Ads</h3></div><p>No ad account is connected. Paid reporting stays empty until a real reporting connection is added.</p><p class="source-path">Needed: ad account ID and reporting access token</p></article>
+          <article id="metaAdsSourceCard" class="source-card"><div><span id="metaAdsSourceState" class="connection-label">Not connected</span><h3>Meta Ads</h3></div><p id="metaAdsSourceDescription">No ad account is connected. Paid reporting stays empty until a real reporting connection is added.</p><p id="metaAdsSourcePath" class="source-path">Needed: ad account ID and reporting access token</p></article>
         </div>
         <aside class="security-note"><strong>Why the account connections are not in this public page</strong><p>Real client analytics and provider credentials should sit behind a protected API and access control. They must not be committed to this public website repository.</p></aside>
       </section>
@@ -250,6 +250,6 @@
     <div id="calendarDayBody" class="calendar-day-body"></div>
   </dialog>
 
-  <script type="module" src="app.js?v=20261222-calendar9"></script>
+  <script type="module" src="app.js?v=20261222-integrations1"></script>
 </body>
 </html>

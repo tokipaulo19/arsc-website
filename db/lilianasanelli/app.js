@@ -1,6 +1,6 @@
-import { loadCalendarFeed, loadCompetitorData, loadReportingPayload } from "./api.js?v=20261222-calendar9";
-import { CONTENT_COLUMNS, DASHBOARD_CONFIG } from "./config.js?v=20261222-calendar9";
-import { renderLineChart } from "./charts.js?v=20261222-calendar9";
+import { loadCalendarFeed, loadCompetitorData, loadReportingPayload } from "./api.js?v=20261222-integrations1";
+import { CONTENT_COLUMNS, DASHBOARD_CONFIG } from "./config.js?v=20261222-integrations1";
+import { renderLineChart } from "./charts.js?v=20261222-integrations1";
 import {
   CALENDAR_BRANDS,
   CALENDAR_SLOTS,
@@ -10,7 +10,7 @@ import {
   matchPublishedPostsForDate,
   parseMonthKey,
   shiftMonth,
-} from "./calendar.js?v=20261222-calendar9";
+} from "./calendar.js?v=20261222-integrations1";
 import {
   addDays,
   aggregateManychatActivity,
@@ -30,7 +30,7 @@ import {
   sumRowsInRange,
   toDateKey,
   valueChange,
-} from "./metrics.js?v=20261222-calendar9";
+} from "./metrics.js?v=20261222-integrations1";
 
 const numberFormat = new Intl.NumberFormat("en-AU");
 const percentFormat = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 1 });
@@ -154,7 +154,7 @@ function applySelectedAccountPayload() {
     post_daily: filterPostRows(source.post_daily),
     manychat_daily: selectAccountWebRows(source.manychat_daily, source.posts, state.selectedBrandHandle, DASHBOARD_CONFIG.targetHandle),
     web_daily: selectAccountWebRows(source.web_daily, source.posts, state.selectedBrandHandle, DASHBOARD_CONFIG.targetHandle),
-    ads_daily: source.ads_daily.filter((row) => !row.post_id || postIds.has(row.post_id)),
+    ads_daily: selectAccountWebRows(source.ads_daily, source.posts, state.selectedBrandHandle, DASHBOARD_CONFIG.targetHandle),
     mentions_daily: detailed ? source.mentions_daily : [],
   };
 }
@@ -275,6 +275,17 @@ function populateAccountSwitcher() {
   select.value = state.selectedBrandHandle;
 }
 
+function isClickupCalendarSynced() {
+  return state.calendarFeed.source === "clickup"
+    && state.calendarFeed.status === "ok"
+    && Array.isArray(state.calendarFeed.events)
+    && state.calendarFeed.events.length > 0;
+}
+
+function isMetaAdsPermissionIssue(source) {
+  return source?.status === "error" && /ads_read|permission/i.test(String(source?.error_message ?? ""));
+}
+
 function updateAccountChrome() {
   const account = selectedAccount();
   const detailed = hasDetailedReporting();
@@ -337,13 +348,48 @@ function updateAccountChrome() {
     ? "UTM-tagged social link → Kajabi tracking tag → private dashboard aggregate"
     : "No Kajabi source is assigned to this account";
 
-  const clickupSynced = state.calendarFeed.source === "clickup";
+  const clickupSynced = isClickupCalendarSynced();
+  const clickupErrored = state.calendarFeed.source === "clickup" && state.calendarFeed.status === "error";
   byId("clickupSourceCard").classList.toggle("is-live", clickupSynced);
   byId("clickupSourceState").classList.toggle("is-connected", clickupSynced);
-  byId("clickupSourceState").textContent = clickupSynced ? "Connected" : "Placeholder";
+  byId("clickupSourceState").textContent = clickupSynced ? "Connected" : clickupErrored ? "Sync error" : "Placeholder";
   byId("clickupSourceDescription").textContent = clickupSynced
     ? "05 Calendar is synced with ClickUp, showing live task status, ClickUp links, and asset folders."
-    : "05 Calendar currently displays the recurring weekly placeholder cadence. Once ClickUp sync is connected, each scheduled post will load live status, a ClickUp task link, and an assets folder link.";
+    : clickupErrored
+      ? "ClickUp sync could not load right now. Verified dated posts and the recurring placeholder cadence remain displayed."
+      : "05 Calendar currently displays the recurring weekly placeholder cadence. Once ClickUp sync is connected, each scheduled post will load live status, a ClickUp task link, and an assets folder link.";
+
+  const metaAdsSource = state.payload.sources.meta_ads;
+  const metaAdsLive = metaAdsSource?.status === "ok";
+  const metaAdsReady = metaAdsSource?.status === "ready";
+  const metaAdsPermissionNeeded = isMetaAdsPermissionIssue(metaAdsSource);
+  const metaAdsFailed = metaAdsSource?.status === "error" && !metaAdsPermissionNeeded;
+  const metaAdsAccountId = metaAdsSource?.ad_account_id ? `ad account ${metaAdsSource.ad_account_id}` : "the configured ad account";
+  byId("metaAdsSourceCard").classList.toggle("is-live", metaAdsLive);
+  byId("metaAdsSourceState").classList.toggle("is-connected", metaAdsLive);
+  byId("metaAdsSourceState").textContent = metaAdsLive
+    ? "Connected"
+    : metaAdsPermissionNeeded
+      ? "Permission needed"
+      : metaAdsFailed
+        ? "Refresh failed"
+        : metaAdsReady
+          ? "Ready"
+          : "Not connected";
+  byId("metaAdsSourceDescription").textContent = metaAdsLive
+    ? `Daily account-level spend, reach, impressions and link clicks for ${metaAdsAccountId} load from the Meta Marketing API.`
+    : metaAdsPermissionNeeded
+      ? metaAdsSource.error_message
+      : metaAdsFailed
+        ? `Meta Ads reporting needs attention for ${metaAdsAccountId}: ${metaAdsSource.error_message || "unexpected refresh error."}`
+        : metaAdsReady
+          ? `Meta Ads collector is configured for ${metaAdsAccountId} and awaiting its first scheduled daily snapshot.`
+          : "No ad account is connected. Paid reporting stays empty until a real reporting connection is added.";
+  byId("metaAdsSourcePath").textContent = metaAdsLive || metaAdsReady
+    ? "Meta Marketing API → Cloudflare Worker → this dashboard · automatic daily refresh"
+    : metaAdsPermissionNeeded
+      ? "Needed: grant ads_read permission on the Meta token for this ad account"
+      : "Needed: ad account ID and reporting access token";
 
   byId("lastUpdated").textContent = detailed
     ? `Updated ${dateTimeFormat.format(new Date(state.payload.generated_at))}`
@@ -364,7 +410,9 @@ function renderSourceStatus() {
   byId("sourceStatus").innerHTML = sources.map(([key, source]) => {
     const connected = source.status === "ok";
     const detail = source.status === "error"
-      ? "refresh failed · last good data retained"
+      ? isMetaAdsPermissionIssue(source)
+        ? "permission needed · grant ads_read"
+        : "refresh failed · last good data retained"
       : source.status === "partial"
         ? "connected · some metrics unavailable"
         : source.status === "ready"
@@ -856,12 +904,15 @@ function renderMonthCard(year, monthIndex, todayKey) {
 function renderCalendar() {
   renderCalendarControls();
   const todayKey = reportingDate(DASHBOARD_CONFIG.calendarTimezone);
-  const synced = state.calendarFeed.source === "clickup";
-  byId("calendarSyncBadge").textContent = synced ? "ClickUp synced" : "Placeholder cadence · ClickUp sync ready";
+  const synced = isClickupCalendarSynced();
+  const clickupErrored = state.calendarFeed.source === "clickup" && state.calendarFeed.status === "error";
+  byId("calendarSyncBadge").textContent = synced ? "ClickUp synced" : clickupErrored ? "ClickUp fallback · verified cadence shown" : "Placeholder cadence · ClickUp sync ready";
   byId("calendarSyncTitle").textContent = synced
     ? "Live publishing calendar synced from ClickUp."
-    : "Showing placeholder weekly slots until ClickUp is connected.";
-  byId("calendarSyncPill").textContent = synced ? "Connected" : "Placeholder";
+    : clickupErrored
+      ? "ClickUp sync is temporarily unavailable. Showing verified posts and weekly placeholders."
+      : "Showing placeholder weekly slots until ClickUp is connected.";
+  byId("calendarSyncPill").textContent = synced ? "Connected" : clickupErrored ? "Sync error" : "Placeholder";
   byId("calendarSyncPill").classList.toggle("is-connected", synced);
   byId("calendarSyncBanner").classList.toggle("is-verified", synced);
 

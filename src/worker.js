@@ -8,6 +8,9 @@ import {
   secureStringEqual,
 } from "../lib/kajabi.js";
 import { refreshMetaReporting } from "../lib/meta.js";
+import { getCachedMetaAds, refreshMetaAdsReporting } from "../lib/meta-ads.js";
+import { aggregateManychatEvents, handleManychatEvent } from "../lib/manychat.js";
+import { fetchClickupCalendar } from "../lib/clickup.js";
 import { enquiryConfig, handleEnquiry } from "../lib/enquiries.js";
 import { analyticsConfig, collectAnalytics, handleAnalyticsPrivate } from "../lib/analytics.js";
 
@@ -117,6 +120,57 @@ export function applyMetaStatus(payload, status) {
   };
 }
 
+async function mergeManychatReporting(payload, env) {
+  const configured = Boolean(env.MANYCHAT_WEBHOOK_SECRET && env.KAJABI_EVENTS);
+  const [connection, sent, clicks] = configured ? await Promise.all([
+    env.KAJABI_EVENTS.get("manychat:connection", { type: "json" }),
+    listStoredJson(env.KAJABI_EVENTS, "manychat:sent:"),
+    listStoredJson(env.KAJABI_EVENTS, "manychat:click:"),
+  ]) : [null, [], []];
+  return {
+    ...payload,
+    sources: {
+      ...payload.sources,
+      manychat: {
+        label: "ManyChat flow tracking",
+        status: !configured ? "not_connected" : sent.length >= 5000 || clicks.length >= 5000 ? "partial" : connection ? "ok" : "ready",
+        refresh: configured ? "live_automated" : null,
+        collected_at: connection?.last_event_at ?? null,
+        metric_scope: "unique_link_recipients_per_flow_per_day",
+        error_message: sent.length >= 5000 || clicks.length >= 5000 ? "Tracking record limit reached; totals may be incomplete." : null,
+      },
+    },
+    manychat_daily: [...(payload.manychat_daily ?? []), ...aggregateManychatEvents(sent, clicks)],
+  };
+}
+
+async function mergeMetaAdsReporting(payload, env) {
+  const { sourceMeta, adsDaily } = await getCachedMetaAds(env);
+  return {
+    ...payload,
+    sources: {
+      ...payload.sources,
+      meta_ads: sourceMeta,
+    },
+    ads_daily: [...(payload.ads_daily ?? []), ...adsDaily],
+  };
+}
+
+export async function handleClickupCalendar(request, env, options = {}) {
+  if (request.method !== "GET") {
+    return jsonResponse({ ok: false, error: "Method not allowed" }, 405, { allow: "GET" });
+  }
+  const result = await fetchClickupCalendar(env, options.fetchImpl ?? fetch, options);
+  return new Response(JSON.stringify(result), {
+    status: 200,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "public, max-age=300",
+      "x-content-type-options": "nosniff",
+    },
+  });
+}
+
 async function getMetaReporting(request, env) {
   let payload = await env.META_REPORTING?.get("meta:reporting:current", { type: "json" });
   if (!payload) {
@@ -126,7 +180,9 @@ async function getMetaReporting(request, env) {
   }
   const status = await env.META_REPORTING?.get("meta:reporting:status", { type: "json" });
   payload = applyMetaStatus(payload, status);
-  const merged = await mergeKajabiReporting(payload, env);
+  let merged = await mergeKajabiReporting(payload, env);
+  merged = await mergeManychatReporting(merged, env);
+  merged = await mergeMetaAdsReporting(merged, env);
   return new Response(JSON.stringify(merged), {
     headers: {
       "content-type": "application/json; charset=utf-8",
@@ -156,12 +212,15 @@ export async function handleMetaRefresh(request, env, options = {}) {
   }
   try {
     const payload = await refreshMetaReporting(env, options);
+    const adsSnapshot = await refreshMetaAdsReporting(env, options);
     return jsonResponse({
       ok: true,
       status: payload.sources.meta.status,
       refreshed_at: payload.generated_at,
       post_count: payload.posts.length,
       warning: payload.sources.meta.error_message,
+      meta_ads_status: adsSnapshot.sourceMeta.status,
+      meta_ads_error: adsSnapshot.sourceMeta.error_message,
     });
   } catch (error) {
     return jsonResponse({
@@ -308,6 +367,12 @@ export default {
     if (path === "/api/meta/refresh") {
       return handleMetaRefresh(request, env);
     }
+    if (path === "/api/manychat/events") {
+      return handleManychatEvent(request, env);
+    }
+    if (path === "/api/clickup/calendar") {
+      return handleClickupCalendar(request, env);
+    }
     if (path === "/api/kajabi/status" && request.method === "GET") {
       return getKajabiStatus(env);
     }
@@ -323,6 +388,9 @@ export default {
     context.waitUntil(refreshMetaReporting(env).catch((error) => {
       console.error("Scheduled Meta refresh failed", error);
       throw error;
+    }));
+    context.waitUntil(refreshMetaAdsReporting(env).catch((error) => {
+      console.error("Scheduled Meta Ads refresh failed", error);
     }));
   },
 };

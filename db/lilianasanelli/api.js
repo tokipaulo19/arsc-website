@@ -1,4 +1,4 @@
-import { DASHBOARD_CONFIG } from "./config.js?v=20261222-calendar9";
+import { DASHBOARD_CONFIG } from "./config.js?v=20261222-integrations1";
 
 export function parseCSV(text) {
   const rows = [];
@@ -103,6 +103,7 @@ export async function loadCalendarFeed() {
     status: payload.status ?? "ok",
     synced_at: payload.synced_at ?? null,
     events: payload.events,
+    error_message: payload.error_message ?? null,
   };
 }
 

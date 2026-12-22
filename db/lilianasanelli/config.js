@@ -2,7 +2,7 @@ export const DASHBOARD_CONFIG = Object.freeze({
   mode: "verified",
   reportingEndpoint: "/api/meta/reporting",
   kajabiStatusEndpoint: "/api/kajabi/status",
-  calendarEndpoint: null,
+  calendarEndpoint: "/api/clickup/calendar",
   reportingTimezone: "Australia/Melbourne",
   calendarTimezone: "Australia/Brisbane",
   competitorDataRoot: "https://raw.githubusercontent.com/tokipaulo19/arsc-instagram-benchmarking/main",
