@@ -2,6 +2,7 @@ export const CALENDAR_BRANDS = Object.freeze([
   { key: "all", label: "All brands", shortLabel: "All" },
   { key: "tgt", label: "The Giving Table", shortLabel: "TGT", handle: "givingtablebylilianasanelli" },
   { key: "peg", label: "Perfect Events Group", shortLabel: "PEG", handle: "perfecteventsoz" },
+  { key: "linkedin", label: "LinkedIn", shortLabel: "LinkedIn", handle: null },
   { key: "kajabi", label: "Kajabi Email", shortLabel: "Kajabi", handle: null },
   { key: "empowher", label: "EmpowHER Fund", shortLabel: "EmpowHER", handle: "empowherfund" },
 ]);
@@ -19,6 +20,19 @@ export const CALENDAR_SLOTS = Object.freeze([
     sort_minutes: 510,
     days_of_week: [2, 4, 6, 0],
     notes: "Placeholder slot for resharing the scheduled TGT post or morning community prompt to Instagram Stories.",
+  },
+  {
+    slot_key: "linkedin-post",
+    label: "LinkedIn post",
+    title: "Liliana Sanelli LinkedIn post",
+    brand: "linkedin",
+    brand_label: "Liliana Sanelli (LinkedIn)",
+    brand_handle: "lilianasanelli",
+    channel: "LinkedIn",
+    time: "Morning",
+    sort_minutes: 540,
+    days_of_week: [2, 4, 6],
+    notes: "Placeholder slot for the Tuesday, Thursday, and Saturday LinkedIn publishing cadence.",
   },
   {
     slot_key: "kajabi-email",

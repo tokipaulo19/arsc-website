@@ -21,7 +21,7 @@ test("placeholder weekly cadence matches the recurring TGT, PEG and Kajabi slots
   // Tuesday (2026-12-22)
   assert.deepEqual(
     getPlaceholderEventsForDate("2026-12-22").map((event) => event.label),
-    ["TGT Morning reshare", "TGT Trial reel", "TGT Grid 3pm", "TGT Poll 5pm"],
+    ["TGT Morning reshare", "LinkedIn post", "TGT Trial reel", "TGT Grid 3pm", "TGT Poll 5pm"],
   );
   // Wednesday (2026-12-02)
   assert.deepEqual(
@@ -31,7 +31,7 @@ test("placeholder weekly cadence matches the recurring TGT, PEG and Kajabi slots
   // Thursday (2026-12-03)
   assert.deepEqual(
     getPlaceholderEventsForDate("2026-12-03").map((event) => event.label),
-    ["TGT Morning reshare", "Kajabi email 10am", "TGT Trial reel", "TGT Grid 3pm", "TGT Poll 5pm"],
+    ["TGT Morning reshare", "LinkedIn post", "Kajabi email 10am", "TGT Trial reel", "TGT Grid 3pm", "TGT Poll 5pm"],
   );
   // Friday (2026-12-04)
   assert.deepEqual(
@@ -41,7 +41,7 @@ test("placeholder weekly cadence matches the recurring TGT, PEG and Kajabi slots
   // Saturday (2026-12-05)
   assert.deepEqual(
     getPlaceholderEventsForDate("2026-12-05").map((event) => event.label),
-    ["TGT Morning reshare", "TGT Trial reel", "PEG Grid 3pm", "TGT Grid 3pm", "PEG Story reshare", "TGT Poll 5pm"],
+    ["TGT Morning reshare", "LinkedIn post", "TGT Trial reel", "PEG Grid 3pm", "TGT Grid 3pm", "PEG Story reshare", "TGT Poll 5pm"],
   );
   // Sunday (2026-12-06)
   assert.deepEqual(
@@ -91,7 +91,7 @@ test("ClickUp synced events merge cleanly with placeholder cadence and sanitize 
     },
   ];
   const events = getEventsForDate("2026-12-24", { syncedEvents: synced });
-  assert.equal(events.length, 5);
+  assert.equal(events.length, 6);
   const tgtGrid = events.find((event) => event.slot_key === "tgt-grid");
   assert.equal(tgtGrid.source, "clickup");
   assert.equal(tgtGrid.title, "Christmas Eve community note");
@@ -111,6 +111,14 @@ test("calendar brand filter isolates brand schedules and matches published posts
   assert.deepEqual(
     getEventsForDate("2026-12-26", { brandFilter: "peg" }).map((event) => event.label),
     ["PEG Grid 3pm", "PEG Story reshare"],
+  );
+  assert.deepEqual(
+    getEventsForDate("2026-12-26", { brandFilter: "linkedin" }).map((event) => event.label),
+    ["LinkedIn post"],
+  );
+  assert.deepEqual(
+    getEventsForDate("2026-12-27", { brandFilter: "linkedin" }),
+    [],
   );
   assert.deepEqual(
     getEventsForDate("2026-12-26", { brandFilter: "empowher" }),

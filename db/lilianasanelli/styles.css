@@ -287,6 +287,7 @@ select, input[type="date"], input[type="search"] { width: 100%; min-height: 43px
 
 /* Color-coded schedule slots */
 .slot-tgt-morning-reshare { background: #fde2e8; color: #7b1e39; }
+.slot-linkedin-post { background: #0a66c2; color: #ffffff; }
 .slot-kajabi-email { background: #2f3b98; color: #ffffff; }
 .slot-tgt-trial-reel { background: #e66a12; color: #ffffff; }
 .slot-peg-grid { background: #d4177b; color: #ffffff; }
