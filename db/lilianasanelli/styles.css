@@ -34,6 +34,7 @@ a { color: inherit; }
 
 .skip-link { position: fixed; top: 10px; left: 10px; z-index: 100; transform: translateY(-160%); padding: 10px 16px; background: var(--black); color: var(--white); border-radius: 8px; }
 .skip-link:focus { transform: translateY(0); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 .site-header { position: sticky; top: 0; z-index: 30; min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 13px clamp(18px, 4vw, 58px); background: rgba(255, 255, 255, 0.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
 .brand-lockup { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; }
@@ -258,9 +259,17 @@ select, input[type="date"], input[type="search"] { width: 100%; min-height: 43px
 .calendar-chip { min-height: 34px; padding: 6px 12px; border: 1px solid #d8ced1; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 0.78rem; font-weight: 700; transition: background-color 0.15s ease, border-color 0.15s ease; }
 .calendar-chip:hover { border-color: var(--red); }
 .calendar-chip.is-active { border-color: var(--black); background: var(--black); color: var(--white); }
-.calendar-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.calendar-legend-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 16px; }
+.calendar-legend { display: flex; flex-wrap: wrap; gap: 8px; }
 .calendar-legend-item { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--muted); font-size: 0.72rem; font-weight: 600; }
 .calendar-legend-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.calendar-status-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); }
+.calendar-status-item { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+.calendar-status-swatch { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 14px; border: 1.5px solid transparent; border-radius: 4px; font-size: 0.62rem; font-weight: 800; line-height: 1; flex-shrink: 0; }
+.calendar-status-swatch.is-status-placeholder { background: #ebe4e7; border-style: dashed; border-color: rgba(23, 19, 21, 0.45); }
+.calendar-status-swatch.is-status-approved { background: #17633a; color: #ffffff; border-color: #ffffff; box-shadow: 0 0 0 1.5px #17633a; }
+.calendar-status-swatch.is-status-scheduled { background: #1d5fd1; color: #ffffff; border-color: rgba(23, 19, 21, 0.36); }
+.calendar-status-swatch.is-status-posted { background: #171315; color: #ffffff; border-color: #171315; border-left-width: 3px; }
 
 .calendar-months { display: grid; gap: 20px; }
 .calendar-month-card { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); box-shadow: var(--shadow); }
@@ -282,7 +291,18 @@ select, input[type="date"], input[type="search"] { width: 100%; min-height: 43px
 .calendar-day-weekday { display: none; color: var(--muted); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
 .calendar-today-badge { padding: 2px 6px; border-radius: 999px; background: var(--today-blue); color: var(--white); font-size: 0.62rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
 .calendar-day-events { display: grid; gap: 4px; }
-.calendar-pill { display: block; width: 100%; padding: 4px 7px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.calendar-pill { display: flex; align-items: center; gap: 4px; width: 100%; padding: 3px 6px; border: 1.5px solid transparent; border-radius: 6px; font-size: 0.7rem; font-weight: 700; line-height: 1.25; overflow: hidden; }
+.calendar-pill-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.calendar-pill-icon { flex: 0 0 auto; font-size: 0.64rem; font-weight: 800; line-height: 1; }
+.calendar-pill-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.calendar-pill.is-status-placeholder,
+.rundown-slot-pill.is-status-placeholder { opacity: 0.72; border-style: dashed; border-color: rgba(23, 19, 21, 0.45); }
+.calendar-pill.is-status-approved,
+.rundown-slot-pill.is-status-approved { opacity: 1; border-color: #ffffff; box-shadow: 0 0 0 1.5px #17633a; }
+.calendar-pill.is-status-scheduled,
+.rundown-slot-pill.is-status-scheduled { opacity: 1; border-color: rgba(23, 19, 21, 0.36); box-shadow: 0 0 0 1px rgba(23, 19, 21, 0.14); }
+.calendar-pill.is-status-posted,
+.rundown-slot-pill.is-status-posted { opacity: 1; border-color: #171315; border-left-width: 3px; box-shadow: 0 1px 2px rgba(23, 19, 21, 0.18); }
 .calendar-empty-day { margin-top: 8px; color: #9c9295; font-size: 0.7rem; }
 
 /* Color-coded schedule slots */
@@ -319,7 +339,7 @@ select, input[type="date"], input[type="search"] { width: 100%; min-height: 43px
 .rundown-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .rundown-time-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .rundown-time { padding: 4px 9px; border-radius: 999px; background: var(--white); border: 1px solid var(--line); font-size: 0.72rem; font-weight: 800; color: var(--ink); }
-.rundown-slot-pill { padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+.rundown-slot-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border: 1.5px solid transparent; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
 .rundown-status { padding: 4px 9px; border-radius: 999px; background: #fff3d1; color: #765200; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
 .rundown-status.is-synced { background: #e9f5ee; color: var(--success); }
 .rundown-card h3 { font-size: 1rem; }

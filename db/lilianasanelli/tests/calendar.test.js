@@ -193,6 +193,22 @@ test("dashboard HTML keeps a single h1, unique IDs, and includes 05 Calendar", a
   assert.ok(ids.includes("tab-calendar"));
   assert.ok(ids.includes("panel-calendar"));
   assert.ok(ids.includes("calendarDayDialog"));
+  assert.ok(ids.includes("calendarStatusLegend"));
+  for (const label of ["Placeholder", "Approved / Ready", "Scheduled", "Live"]) {
+    assert.ok(html.includes(label), `missing status legend label: ${label}`);
+  }
+  for (const cls of ["is-status-placeholder", "is-status-approved", "is-status-scheduled", "is-status-posted"]) {
+    assert.ok(html.includes(cls), `missing status legend swatch class: ${cls}`);
+  }
+  const appJs = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  assert.match(appJs, /data-status=/);
+  assert.match(appJs, /is-status-placeholder/);
+  assert.match(appJs, /is-status-\$\{status\}/);
+  const stylesCss = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(stylesCss, /\.is-status-placeholder[\s\S]*?dashed/);
+  assert.match(stylesCss, /\.calendar-pill\.is-status-approved/);
+  assert.match(stylesCss, /\.calendar-pill\.is-status-scheduled/);
+  assert.match(stylesCss, /\.calendar-pill\.is-status-posted/);
 });
 
 test("seventeen verified dated entries replace matching slots cleanly with source clickup and no duplicates", () => {

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&amp;family=Montserrat:wght@600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261222-calendar7">
+  <link rel="stylesheet" href="styles.css?v=20261222-calendar8">
 </head>
 <body>
   <a class="skip-link" href="#dashboardContent">Skip to dashboard content</a>
@@ -203,7 +203,15 @@
           <div id="calendarBrandFilters" class="calendar-brand-filters" role="group" aria-label="Filter calendar by brand"></div>
         </div>
 
-        <div id="calendarLegend" class="calendar-legend" aria-label="Schedule item key"></div>
+        <div class="calendar-legend-row">
+          <div id="calendarLegend" class="calendar-legend" aria-label="Schedule item key"></div>
+          <div id="calendarStatusLegend" class="calendar-status-legend" aria-label="Post status key">
+            <span class="calendar-status-item"><span class="calendar-status-swatch is-status-placeholder" aria-hidden="true"></span>Placeholder</span>
+            <span class="calendar-status-item"><span class="calendar-status-swatch is-status-approved" aria-hidden="true">✓</span>Approved / Ready</span>
+            <span class="calendar-status-item"><span class="calendar-status-swatch is-status-scheduled" aria-hidden="true"><span class="calendar-pill-dot"></span></span>Scheduled</span>
+            <span class="calendar-status-item"><span class="calendar-status-swatch is-status-posted" aria-hidden="true">✓</span>Live</span>
+          </div>
+        </div>
         <div id="calendarContainer" class="calendar-months"></div>
         <p class="calendar-footnote">Click any day for its full rundown in time order, including ClickUp task and assets folder links per post.</p>
       </section>
@@ -242,6 +250,6 @@
     <div id="calendarDayBody" class="calendar-day-body"></div>
   </dialog>
 
-  <script type="module" src="app.js?v=20261222-calendar7"></script>
+  <script type="module" src="app.js?v=20261222-calendar8"></script>
 </body>
 </html>

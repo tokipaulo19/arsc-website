@@ -1,6 +1,6 @@
-import { loadCalendarFeed, loadCompetitorData, loadReportingPayload } from "./api.js?v=20261222-calendar7";
-import { CONTENT_COLUMNS, DASHBOARD_CONFIG } from "./config.js?v=20261222-calendar7";
-import { renderLineChart } from "./charts.js?v=20261222-calendar7";
+import { loadCalendarFeed, loadCompetitorData, loadReportingPayload } from "./api.js?v=20261222-calendar8";
+import { CONTENT_COLUMNS, DASHBOARD_CONFIG } from "./config.js?v=20261222-calendar8";
+import { renderLineChart } from "./charts.js?v=20261222-calendar8";
 import {
   CALENDAR_BRANDS,
   CALENDAR_SLOTS,
@@ -10,7 +10,7 @@ import {
   matchPublishedPostsForDate,
   parseMonthKey,
   shiftMonth,
-} from "./calendar.js?v=20261222-calendar7";
+} from "./calendar.js?v=20261222-calendar8";
 import {
   addDays,
   aggregateManychatActivity,
@@ -30,7 +30,7 @@ import {
   sumRowsInRange,
   toDateKey,
   valueChange,
-} from "./metrics.js?v=20261222-calendar7";
+} from "./metrics.js?v=20261222-calendar8";
 
 const numberFormat = new Intl.NumberFormat("en-AU");
 const percentFormat = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 1 });
@@ -794,6 +794,22 @@ function renderCalendarControls() {
   )).join("");
 }
 
+function renderCalendarPillIcon(status) {
+  if (status === "posted" || status === "approved") {
+    return '<span class="calendar-pill-icon" aria-hidden="true">✓</span>';
+  }
+  if (status === "scheduled") {
+    return '<span class="calendar-pill-icon calendar-pill-dot" aria-hidden="true"></span>';
+  }
+  return "";
+}
+
+function calendarPillStatusClass(status) {
+  return ["posted", "approved", "scheduled"].includes(status)
+    ? `is-status-${status}`
+    : "is-status-placeholder";
+}
+
 function renderMonthCard(year, monthIndex, todayKey) {
   const grid = buildMonthGrid(year, monthIndex, {
     todayKey,
@@ -811,7 +827,12 @@ function renderMonthCard(year, monthIndex, todayKey) {
   const dayCells = grid.days.map((cell) => {
     const weekdayLabel = shortWeekdayFormat.format(new Date(`${cell.dateKey}T00:00:00Z`));
     const pills = cell.events.length
-      ? cell.events.map((event) => `<span class="calendar-pill slot-${escapeHtml(event.slot_key)}" title="${escapeHtml(`${event.time} · ${event.title}`)}">${escapeHtml(event.label)}</span>`).join("")
+      ? cell.events.map((event) => {
+        const statusClass = calendarPillStatusClass(event.status);
+        const iconMarkup = renderCalendarPillIcon(event.status);
+        const pillTitle = `${event.time} · ${event.status_label} · ${event.title}`;
+        return `<span class="calendar-pill slot-${escapeHtml(event.slot_key)} ${statusClass}" data-status="${escapeHtml(event.status)}" title="${escapeHtml(pillTitle)}">${iconMarkup}<span class="calendar-pill-label">${escapeHtml(event.label)}</span><span class="sr-only"> (${escapeHtml(event.status_label)})</span></span>`;
+      }).join("")
       : '<span class="calendar-empty-day">No scheduled slots</span>';
     return `<button class="calendar-day is-${cell.state}" type="button" data-calendar-date="${cell.dateKey}" aria-label="${escapeHtml(`${weekdayLabel} ${cell.day} ${heading}, ${cell.events.length} scheduled item${cell.events.length === 1 ? "" : "s"}`)}">
       <div class="calendar-day-head">
@@ -877,11 +898,13 @@ function renderCalendarDayDialog(dateKey) {
       const liveAction = event.post_permalink
         ? `<a class="rundown-link-btn" href="${escapeHtml(event.post_permalink)}" target="_blank" rel="noopener noreferrer">View published post ↗</a>`
         : "";
-      return `<article class="rundown-card">
+      const statusClass = calendarPillStatusClass(event.status);
+      const iconMarkup = renderCalendarPillIcon(event.status);
+      return `<article class="rundown-card" data-status="${escapeHtml(event.status)}">
         <div class="rundown-card-top">
           <div class="rundown-time-group">
             <span class="rundown-time">${escapeHtml(event.time)}</span>
-            <span class="rundown-slot-pill slot-${escapeHtml(event.slot_key)}">${escapeHtml(event.label)}</span>
+            <span class="rundown-slot-pill slot-${escapeHtml(event.slot_key)} ${statusClass}" data-status="${escapeHtml(event.status)}">${iconMarkup}<span>${escapeHtml(event.label)}</span></span>
           </div>
           <span class="rundown-status${event.source === "clickup" ? " is-synced" : ""}">${escapeHtml(event.status_label)}</span>
         </div>
