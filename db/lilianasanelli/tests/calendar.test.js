@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
+  CALENDAR_BRANDS,
+  CALENDAR_DATED_EVENTS,
+  CALENDAR_SLOTS,
+  STATUS_LABELS,
   buildMonthGrid,
   getEventsForDate,
   getPlaceholderEventsForDate,
@@ -153,4 +157,123 @@ test("dashboard HTML keeps a single h1, unique IDs, and includes 05 Calendar", a
   assert.ok(ids.includes("tab-calendar"));
   assert.ok(ids.includes("panel-calendar"));
   assert.ok(ids.includes("calendarDayDialog"));
+});
+
+test("six confirmed 22 Dec 2026 dated entries appear accurately while preserving recurring slots", () => {
+  assert.equal(CALENDAR_DATED_EVENTS.length, 6);
+
+  // Sun 20 Dec 2026: TGT live Reel replaces tgt-grid while keeping other Sunday slots
+  const dec20 = getEventsForDate("2026-12-20");
+  assert.deepEqual(
+    dec20.map((event) => event.label),
+    ["TGT Morning reshare", "TGT Trial reel", "TGT Grid: Live", "TGT Poll 5pm"],
+  );
+  const dec20Live = dec20.find((event) => event.id === "2026-12-20:tgt-grid");
+  assert.equal(dec20Live.title, "Why Women Still Under-Refer Other Women");
+  assert.equal(dec20Live.channel, "Instagram Reel");
+  assert.equal(dec20Live.time, "3:58 pm AEST");
+  assert.equal(dec20Live.status, "posted");
+  assert.equal(dec20Live.status_label, "Live");
+  assert.equal(dec20Live.post_permalink, "https://www.instagram.com/reel/DhKNLZOjU4X/");
+  assert.equal(dec20Live.clickup_url, null);
+  assert.equal(dec20Live.assets_url, null);
+  assert.equal(dec20Live.source, "placeholder");
+  assert.match(dec20Live.notes, /3:58 pm Brisbane/);
+
+  // Tue 22 Dec 2026: TGT live Carousel replaces tgt-grid and PEG reel adds alongside Tuesday slots
+  const dec22 = getEventsForDate("2026-12-22");
+  assert.deepEqual(
+    dec22.map((event) => event.label),
+    ["TGT Morning reshare", "LinkedIn post", "TGT Trial reel", "PEG: Jess posting reel", "TGT Grid: Live", "TGT Poll 5pm"],
+  );
+  const dec22Tgt = dec22.find((event) => event.id === "2026-12-22:tgt-grid");
+  assert.equal(dec22Tgt.title, "Networking to Give vs Networking to Get Carousel");
+  assert.equal(dec22Tgt.channel, "Instagram Carousel");
+  assert.equal(dec22Tgt.time, "3:33 pm AEST");
+  assert.equal(dec22Tgt.status, "posted");
+  assert.equal(dec22Tgt.status_label, "Live");
+  assert.equal(dec22Tgt.post_permalink, "https://www.instagram.com/p/DhPT6LzmCXJ/");
+  assert.match(dec22Tgt.notes, /3:33 pm Brisbane/);
+  assert.match(dec22Tgt.notes, /1:33 pm Manila/);
+  assert.match(dec22Tgt.notes, /ManyChat NETWORK/);
+
+  const dec22Peg = dec22.find((event) => event.id === "2026-12-22:peg-jess-reel");
+  assert.equal(dec22Peg.brand, "peg");
+  assert.equal(dec22Peg.title, "Jess is posting a reel of Liliana on Perfect Events Group today");
+  assert.equal(dec22Peg.channel, "Instagram Reel");
+  assert.equal(dec22Peg.time, "Time TBC");
+  assert.equal(dec22Peg.status, "scheduled");
+  assert.equal(dec22Peg.status_label, "Handled by Jess");
+  assert.match(dec22Peg.notes, /No ARSC PEG post needed today/);
+
+  // Brand filter includes the Tue PEG dated entry cleanly
+  assert.deepEqual(
+    getEventsForDate("2026-12-22", { brandFilter: "peg" }).map((event) => event.label),
+    ["PEG: Jess posting reel"],
+  );
+
+  // Thu 24 Dec 2026 (Christmas Eve): Early Bird Ends Tomorrow switched to Reel
+  const dec24 = getEventsForDate("2026-12-24");
+  assert.deepEqual(
+    dec24.map((event) => event.label),
+    ["TGT Morning reshare", "LinkedIn post", "Kajabi email 10am", "TGT Trial reel", "TGT Grid: Reel", "TGT Poll 5pm"],
+  );
+  const dec24Reel = dec24.find((event) => event.id === "2026-12-24:tgt-grid");
+  assert.equal(dec24Reel.title, "Early Bird Ends Tomorrow (Reel: Liliana talking-head video with captions)");
+  assert.equal(dec24Reel.channel, "Instagram Reel");
+  assert.equal(dec24Reel.status, "placeholder");
+  assert.equal(dec24Reel.status_label, "Reel (was static post)");
+  assert.match(dec24Reel.notes, /Christmas Eve/);
+  assert.match(dec24Reel.notes, /talking-head video with captions/);
+
+  // Fri 25 Dec 2026 (Christmas Day): PEG and TGT scheduled by Jess alongside recurring Fri slots
+  const dec25 = getEventsForDate("2026-12-25");
+  assert.deepEqual(
+    dec25.map((event) => event.label),
+    ["TGT Trial reel", "PEG Grid: Jess", "TGT Grid: Jess", "PEG Story reshare"],
+  );
+  const dec25Peg = dec25.find((event) => event.id === "2026-12-25:peg-grid");
+  assert.equal(dec25Peg.brand, "peg");
+  assert.equal(dec25Peg.title, "Perfect Events Group Christmas Day post, scheduled by Jess");
+  assert.equal(dec25Peg.time, "Time TBC");
+  assert.equal(dec25Peg.status, "scheduled");
+  assert.equal(dec25Peg.status_label, "Scheduled / Handled by Jess");
+
+  const dec25Tgt = dec25.find((event) => event.id === "2026-12-25:tgt-grid");
+  assert.equal(dec25Tgt.brand, "tgt");
+  assert.equal(dec25Tgt.title, "The Giving Table Christmas Day post, scheduled by Jess");
+  assert.equal(dec25Tgt.time, "Time TBC");
+  assert.equal(dec25Tgt.status, "scheduled");
+  assert.equal(dec25Tgt.status_label, "Scheduled / Handled by Jess");
+  assert.match(dec25Tgt.notes, /TGT socials/);
+
+  assert.deepEqual(
+    getEventsForDate("2026-12-25", { brandFilter: "tgt" }).map((event) => event.label),
+    ["TGT Trial reel", "TGT Grid: Jess"],
+  );
+});
+
+test("calendar data, output and touched files contain no em dashes or en dashes", async () => {
+  const forbidden = /[\u2013\u2014]/;
+  const serialized = JSON.stringify({
+    CALENDAR_BRANDS,
+    CALENDAR_SLOTS,
+    CALENDAR_DATED_EVENTS,
+    STATUS_LABELS,
+    dec2026: buildMonthGrid(2026, 11, { todayKey: "2026-12-22" }),
+    jan2027: buildMonthGrid(2027, 0, { todayKey: "2026-12-22" }),
+  });
+  assert.doesNotMatch(serialized, forbidden, "found em dash or en dash in calendar data/output");
+
+  for (const relPath of [
+    "../calendar.js",
+    "./calendar.test.js",
+    "../index.html",
+    "../api.js",
+    "../app.js",
+    "../styles.css",
+  ]) {
+    const content = await readFile(new URL(relPath, import.meta.url), "utf8");
+    assert.doesNotMatch(content, forbidden, `found em dash or en dash in ${relPath}`);
+  }
 });

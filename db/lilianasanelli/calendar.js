@@ -116,7 +116,7 @@ export const CALENDAR_SLOTS = Object.freeze([
 
 const SLOT_BY_KEY = new Map(CALENDAR_SLOTS.map((slot) => [slot.slot_key, slot]));
 
-// Date specific calendar entries confirmed by the team (22 Dec 2026 updates).
+// Date-specific calendar entries confirmed by the team (22 Dec 2026 updates).
 // These replace the recurring placeholder slot with the same slot_key on that date.
 export const CALENDAR_DATED_EVENTS = Object.freeze([
   {
@@ -126,6 +126,8 @@ export const CALENDAR_DATED_EVENTS = Object.freeze([
     label: "TGT Grid: Live",
     title: "Why Women Still Under-Refer Other Women",
     channel: "Instagram Reel",
+    time: "3:58 pm AEST",
+    sort_minutes: 958,
     status: "posted",
     status_label: "Live",
     notes: "Live on @givingtablebylilianasanelli, published Sun 20 Dec 2026 at 3:58 pm Brisbane AEST.",
@@ -138,6 +140,8 @@ export const CALENDAR_DATED_EVENTS = Object.freeze([
     label: "TGT Grid: Live",
     title: "Networking to Give vs Networking to Get Carousel",
     channel: "Instagram Carousel",
+    time: "3:33 pm AEST",
+    sort_minutes: 933,
     status: "posted",
     status_label: "Live",
     notes: "Live on @givingtablebylilianasanelli, published Tue 22 Dec 2026 at 3:33 pm Brisbane AEST (1:33 pm Manila). ManyChat NETWORK automation is live.",
@@ -150,7 +154,7 @@ export const CALENDAR_DATED_EVENTS = Object.freeze([
     label: "PEG: Jess posting reel",
     title: "Jess is posting a reel of Liliana on Perfect Events Group today",
     channel: "Instagram Reel",
-    time: "Today",
+    time: "Time TBC",
     sort_minutes: 900,
     status: "scheduled",
     status_label: "Handled by Jess",
@@ -161,11 +165,11 @@ export const CALENDAR_DATED_EVENTS = Object.freeze([
     date: "2026-12-24",
     slot_key: "tgt-grid",
     label: "TGT Grid: Reel",
-    title: "Early Bird Ends Tomorrow (Reel: Liliana talking head video with captions)",
+    title: "Early Bird Ends Tomorrow (Reel: Liliana talking-head video with captions)",
     channel: "Instagram Reel",
     status: "placeholder",
     status_label: "Reel (was static post)",
-    notes: "Format changed from static post to a Reel using Liliana's talking head video with captions, per Jess on 22 Dec 2026. Christmas Eve post.",
+    notes: "Christmas Eve post. Format changed from static post to a Reel using Liliana's talking-head video with captions, per Jess on 22 Dec 2026.",
   },
   {
     id: "2026-12-25:peg-grid",
@@ -173,6 +177,8 @@ export const CALENDAR_DATED_EVENTS = Object.freeze([
     slot_key: "peg-grid",
     label: "PEG Grid: Jess",
     title: "Perfect Events Group Christmas Day post, scheduled by Jess",
+    time: "Time TBC",
+    sort_minutes: 900,
     status: "scheduled",
     status_label: "Scheduled / Handled by Jess",
     notes: "Jess confirmed on 22 Dec 2026 that she is scheduling the Christmas Day post for PEG socials. No ARSC post needed.",
@@ -183,9 +189,11 @@ export const CALENDAR_DATED_EVENTS = Object.freeze([
     slot_key: "tgt-grid",
     label: "TGT Grid: Jess",
     title: "The Giving Table Christmas Day post, scheduled by Jess",
+    time: "Time TBC",
+    sort_minutes: 905,
     status: "scheduled",
     status_label: "Scheduled / Handled by Jess",
-    notes: "Jess confirmed on 22 Dec 2026 that she is scheduling the Christmas Day post for GT socials. No ARSC post needed.",
+    notes: "Jess confirmed on 22 Dec 2026 that she is scheduling the Christmas Day post for TGT socials. No ARSC post needed.",
   },
 ]);
 

@@ -1,6 +1,6 @@
-import { loadCalendarFeed, loadCompetitorData, loadReportingPayload } from "./api.js?v=20261222-calendar2";
-import { CONTENT_COLUMNS, DASHBOARD_CONFIG } from "./config.js?v=20261222-calendar2";
-import { renderLineChart } from "./charts.js?v=20261222-calendar2";
+import { loadCalendarFeed, loadCompetitorData, loadReportingPayload } from "./api.js?v=20261222-calendar3";
+import { CONTENT_COLUMNS, DASHBOARD_CONFIG } from "./config.js?v=20261222-calendar3";
+import { renderLineChart } from "./charts.js?v=20261222-calendar3";
 import {
   CALENDAR_BRANDS,
   CALENDAR_SLOTS,
@@ -10,7 +10,7 @@ import {
   matchPublishedPostsForDate,
   parseMonthKey,
   shiftMonth,
-} from "./calendar.js?v=20261222-calendar2";
+} from "./calendar.js?v=20261222-calendar3";
 import {
   addDays,
   aggregateManychatActivity,
@@ -30,7 +30,7 @@ import {
   sumRowsInRange,
   toDateKey,
   valueChange,
-} from "./metrics.js?v=20261222-calendar2";
+} from "./metrics.js?v=20261222-calendar3";
 
 const numberFormat = new Intl.NumberFormat("en-AU");
 const percentFormat = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 1 });
@@ -111,7 +111,7 @@ function titleCase(value) {
 }
 
 function periodLabel(range) {
-  return `${dateLabel(range.start)}–${dateLabel(range.end)} · compared with ${dateLabel(range.previousStart)}–${dateLabel(range.previousEnd)}`;
+  return `${dateLabel(range.start)} to ${dateLabel(range.end)} · compared with ${dateLabel(range.previousStart)} to ${dateLabel(range.previousEnd)}`;
 }
 
 function selectedAccount() {
