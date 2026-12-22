@@ -116,6 +116,79 @@ export const CALENDAR_SLOTS = Object.freeze([
 
 const SLOT_BY_KEY = new Map(CALENDAR_SLOTS.map((slot) => [slot.slot_key, slot]));
 
+// Date specific calendar entries confirmed by the team (22 Dec 2026 updates).
+// These replace the recurring placeholder slot with the same slot_key on that date.
+export const CALENDAR_DATED_EVENTS = Object.freeze([
+  {
+    id: "2026-12-20:tgt-grid",
+    date: "2026-12-20",
+    slot_key: "tgt-grid",
+    label: "TGT Grid: Live",
+    title: "Why Women Still Under-Refer Other Women",
+    channel: "Instagram Reel",
+    status: "posted",
+    status_label: "Live",
+    notes: "Live on @givingtablebylilianasanelli, published Sun 20 Dec 2026 at 3:58 pm Brisbane AEST.",
+    post_permalink: "https://www.instagram.com/reel/DhKNLZOjU4X/",
+  },
+  {
+    id: "2026-12-22:tgt-grid",
+    date: "2026-12-22",
+    slot_key: "tgt-grid",
+    label: "TGT Grid: Live",
+    title: "Networking to Give vs Networking to Get Carousel",
+    channel: "Instagram Carousel",
+    status: "posted",
+    status_label: "Live",
+    notes: "Live on @givingtablebylilianasanelli, published Tue 22 Dec 2026 at 3:33 pm Brisbane AEST (1:33 pm Manila). ManyChat NETWORK automation is live.",
+    post_permalink: "https://www.instagram.com/p/DhPT6LzmCXJ/",
+  },
+  {
+    id: "2026-12-22:peg-jess-reel",
+    date: "2026-12-22",
+    slot_key: "peg-grid",
+    label: "PEG: Jess posting reel",
+    title: "Jess is posting a reel of Liliana on Perfect Events Group today",
+    channel: "Instagram Reel",
+    time: "Today",
+    sort_minutes: 900,
+    status: "scheduled",
+    status_label: "Handled by Jess",
+    notes: "Per Jess on 22 Dec 2026: Jess is posting a reel of Liliana on @perfecteventsoz today. No ARSC PEG post needed today.",
+  },
+  {
+    id: "2026-12-24:tgt-grid",
+    date: "2026-12-24",
+    slot_key: "tgt-grid",
+    label: "TGT Grid: Reel",
+    title: "Early Bird Ends Tomorrow (Reel: Liliana talking head video with captions)",
+    channel: "Instagram Reel",
+    status: "placeholder",
+    status_label: "Reel (was static post)",
+    notes: "Format changed from static post to a Reel using Liliana's talking head video with captions, per Jess on 22 Dec 2026. Christmas Eve post.",
+  },
+  {
+    id: "2026-12-25:peg-grid",
+    date: "2026-12-25",
+    slot_key: "peg-grid",
+    label: "PEG Grid: Jess",
+    title: "Perfect Events Group Christmas Day post, scheduled by Jess",
+    status: "scheduled",
+    status_label: "Scheduled / Handled by Jess",
+    notes: "Jess confirmed on 22 Dec 2026 that she is scheduling the Christmas Day post for PEG socials. No ARSC post needed.",
+  },
+  {
+    id: "2026-12-25:tgt-grid",
+    date: "2026-12-25",
+    slot_key: "tgt-grid",
+    label: "TGT Grid: Jess",
+    title: "The Giving Table Christmas Day post, scheduled by Jess",
+    status: "scheduled",
+    status_label: "Scheduled / Handled by Jess",
+    notes: "Jess confirmed on 22 Dec 2026 that she is scheduling the Christmas Day post for GT socials. No ARSC post needed.",
+  },
+]);
+
 export const STATUS_LABELS = Object.freeze({
   placeholder: "Placeholder",
   not_started: "Not started",
@@ -221,13 +294,18 @@ export function getEventsForDate(dateKey, options = {}) {
   const syncedForDate = syncedEvents
     .map((event) => normalizeCalendarEvent(event))
     .filter((event) => event && event.date === dateKey);
+  const syncedSlots = new Set(syncedForDate.map((event) => event.slot_key));
+  const datedForDate = CALENDAR_DATED_EVENTS
+    .map((event) => normalizeCalendarEvent(event))
+    .filter((event) => event && event.date === dateKey && !syncedSlots.has(event.slot_key));
+  const overrides = [...syncedForDate, ...datedForDate];
 
   let combined;
-  if (syncedForDate.length) {
-    const syncedSlots = new Set(syncedForDate.map((event) => event.slot_key));
+  if (overrides.length) {
+    const overrideSlots = new Set(overrides.map((event) => event.slot_key));
     const remainingPlaceholders = getPlaceholderEventsForDate(dateKey)
-      .filter((event) => !syncedSlots.has(event.slot_key));
-    combined = [...syncedForDate, ...remainingPlaceholders];
+      .filter((event) => !overrideSlots.has(event.slot_key));
+    combined = [...overrides, ...remainingPlaceholders];
   } else {
     combined = getPlaceholderEventsForDate(dateKey);
   }
