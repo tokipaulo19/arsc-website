@@ -226,11 +226,11 @@ test("dashboard HTML keeps a single h1, unique IDs, and includes 05 Calendar", a
   assert.match(stylesCss, /\.calendar-pill\.is-status-posted/);
 });
 
-test("seventeen verified dated entries replace matching slots cleanly with source clickup and no duplicates", () => {
-  assert.equal(CALENDAR_DATED_EVENTS.length, 17);
+test("eighteen verified dated entries replace matching slots cleanly with source clickup and no duplicates", () => {
+  assert.equal(CALENDAR_DATED_EVENTS.length, 18);
 
   const slotPairs = CALENDAR_DATED_EVENTS.map((event) => `${event.date}:${event.slot_key}`);
-  assert.equal(new Set(slotPairs).size, 17, "duplicate (date, slot_key) in CALENDAR_DATED_EVENTS");
+  assert.equal(new Set(slotPairs).size, 18, "duplicate (date, slot_key) in CALENDAR_DATED_EVENTS");
   assert.ok(
     CALENDAR_DATED_EVENTS.every((event) => event.source === "clickup"),
     "all dated entries must set source to clickup",
@@ -240,8 +240,8 @@ test("seventeen verified dated entries replace matching slots cleanly with sourc
     "no Jess - For Review items may be included",
   );
   assert.ok(
-    CALENDAR_DATED_EVENTS.every((event) => !/14z97xgp2hq|it's giving tuesday/i.test(JSON.stringify(event))),
-    "It's Giving Tuesday (14z97xgp2hq) must not be included",
+    CALENDAR_DATED_EVENTS.every((event) => !/14z97xgp2hq|it's giving tuesday|14z97xgp2h3|14z97xgpm1z/i.test(JSON.stringify(event))),
+    "excluded tasks must not be included",
   );
 
   // Verify no duplicate slot_keys across every day of December 2026 and January 2027
@@ -252,11 +252,11 @@ test("seventeen verified dated entries replace matching slots cleanly with sourc
     }
   }
 
-  // 1. Sun 20 Dec 2026: tgt-grid posted
+  // 1, 2. Sun 20 Dec 2026: tgt-grid posted, tgt-poll approved retroactively
   const dec20 = getEventsForDate("2026-12-20");
   assert.deepEqual(
     dec20.map((event) => event.label),
-    ["TGT Story reshare 7:05am", "TGT Trial Reel", "TGT Grid: Live", "TGT Poll 5pm"],
+    ["TGT Story reshare 7:05am", "TGT Trial Reel", "TGT Grid: Live", "TGT Poll: Approved"],
   );
   const dec20Live = dec20.find((event) => event.slot_key === "tgt-grid");
   assert.equal(dec20Live.title, "Why Women Still Under-Refer Other Women");
@@ -266,6 +266,17 @@ test("seventeen verified dated entries replace matching slots cleanly with sourc
   assert.equal(dec20Live.clickup_url, "https://app.clickup.com/t/14z97xgkrdy");
   assert.equal(dec20Live.post_permalink, "https://www.instagram.com/reel/DhKNLZOjU4X/");
   assert.equal(dec20Live.notes, "Live Reel on @givingtablebylilianasanelli (3:58 pm Brisbane / 1:58 pm Manila).");
+
+  const dec20Poll = dec20.find((event) => event.slot_key === "tgt-poll");
+  assert.equal(dec20Poll.id, "2026-12-20:tgt-poll");
+  assert.equal(dec20Poll.title, "TGT Evening Poll (Why Women Still Under-Refer Other Women)");
+  assert.equal(dec20Poll.time, "5:00 pm");
+  assert.equal(dec20Poll.sort_minutes, 1020);
+  assert.equal(dec20Poll.status, "approved");
+  assert.equal(dec20Poll.status_label, "Ready to publish");
+  assert.equal(dec20Poll.source, "clickup");
+  assert.equal(dec20Poll.clickup_url, "https://app.clickup.com/t/14z97xgphfd");
+  assert.equal(dec20Poll.notes, "Approved evening poll cleared by Nico to post retroactively alongside the 20 Dec live Reel.");
 
   // 2, 3, 4. Tue 22 Dec 2026: tgt-grid posted, tgt-poll held, peg-grid scheduled
   const dec22 = getEventsForDate("2026-12-22");
@@ -527,7 +538,7 @@ test("calendar data, output and touched files contain no em dashes or en dashes"
 test("holiday holds stay visible even when the task is approved", () => {
   const held = CALENDAR_DATED_EVENTS.filter(event => event.status === "held");
   assert.equal(held.length, 3);
-  assert.equal(CALENDAR_DATED_EVENTS.filter(event => event.status === "approved").length, 8);
+  assert.equal(CALENDAR_DATED_EVENTS.filter(event => event.status === "approved").length, 9);
   for (const event of held) {
     const syncedEvents = [{ ...event, status: "approved", status_label: "Approved", notes: "Ready to publish" }];
     const matches = getEventsForDate(event.date, { syncedEvents }).filter(item => item.slot_key === event.slot_key);
