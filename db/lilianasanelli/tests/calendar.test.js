@@ -397,21 +397,22 @@ test("seventeen verified dated entries replace matching slots cleanly with sourc
   assert.equal(dec26Tgt.clickup_url, "https://app.clickup.com/t/14z97xgkrea");
   assert.equal(dec26Tgt.notes, "Nico to check the same photo repeated across all 5 slides. GIVE and caption fixed. Do not reuse EmpowHer poll 14z97xgph7c, already posted on 19 Dec.");
 
-  // 13. Sun 27 Dec 2026: tgt-grid held
+  // 13. Sun 27 Dec 2026: tgt-grid approved (ROOMS verified live)
   const dec27 = getEventsForDate("2026-12-27");
   assert.deepEqual(
     dec27.map((event) => event.label),
-    ["TGT Grid: Held", "TGT Story reshare 7:05am", "TGT Trial Reel", "TGT Poll 5pm"],
+    ["TGT Grid: Approved", "TGT Story reshare 7:05am", "TGT Trial Reel", "TGT Poll 5pm"],
   );
   const dec27Tgt = dec27.find((event) => event.slot_key === "tgt-grid");
   assert.equal(dec27Tgt.title, "LOOP: Your 2027 Intention Carousel");
   assert.equal(dec27Tgt.time, "7:00 am");
   assert.equal(dec27Tgt.sort_minutes, 420);
-  assert.equal(dec27Tgt.status, "held");
+  assert.equal(dec27Tgt.status, "approved");
+  assert.equal(dec27Tgt.status_label, "Ready to publish");
   assert.equal(dec27Tgt.source, "clickup");
   assert.equal(dec27Tgt.clickup_url, "https://app.clickup.com/t/14z97xgpm25");
   assert.equal(dec27Tgt.assets_url, "https://drive.google.com/drive/folders/1o-QTXzPrV6YewDYQvNWGf9NLCeUQTpkT");
-  assert.equal(dec27Tgt.notes, "Confirm the post-Early Bird price ($295 vs $330). Change ROOMS from /joinus to the verified LOOP ticket link before publishing. Original ClickUp date: 2 Jan 2027.");
+  assert.equal(dec27Tgt.notes, "Ready to publish. Standard post-Early Bird price is $295. ManyChat ROOMS -> https://www.thegivingtable.com.au/leaders-of-our-pack-2027 is verified live. Original ClickUp date: 2 Jan 2027.");
 
   // 14. Tue 29 Dec 2026: tgt-grid approved
   const dec29 = getEventsForDate("2026-12-29");
@@ -460,21 +461,22 @@ test("seventeen verified dated entries replace matching slots cleanly with sourc
   assert.equal(dec31Tgt.assets_url, "https://drive.google.com/drive/folders/1Gs_jmN3aiaBt2QUdgUPWTXSunzJ4Bt2s");
   assert.equal(dec31Tgt.notes, "Slide 1 has a blurred foreground face. Confirm the price ($295 vs $330) and the LEADER automation. Original ClickUp date: 19 Jan 2027.");
 
-  // 17. Sat 2 Jan 2027: tgt-grid held
+  // 17. Sat 2 Jan 2027: tgt-grid approved (ROOMS verified live)
   const jan02 = getEventsForDate("2027-01-02");
   assert.deepEqual(
     jan02.map((event) => event.label),
-    ["TGT Grid: Held", "TGT Story reshare 7:05am", "LinkedIn post", "TGT Trial Reel", "PEG Grid 3pm", "PEG Story reshare", "TGT Poll 5pm"],
+    ["TGT Grid: Approved", "TGT Story reshare 7:05am", "LinkedIn post", "TGT Trial Reel", "PEG Grid 3pm", "PEG Story reshare", "TGT Poll 5pm"],
   );
   const jan02Tgt = jan02.find((event) => event.slot_key === "tgt-grid");
   assert.equal(jan02Tgt.title, "LOOP: Save the Date Post");
   assert.equal(jan02Tgt.time, "7:00 am");
   assert.equal(jan02Tgt.sort_minutes, 420);
-  assert.equal(jan02Tgt.status, "held");
+  assert.equal(jan02Tgt.status, "approved");
+  assert.equal(jan02Tgt.status_label, "Ready to publish");
   assert.equal(jan02Tgt.source, "clickup");
   assert.equal(jan02Tgt.clickup_url, "https://app.clickup.com/t/14z97xgpm29");
   assert.equal(jan02Tgt.assets_url, "https://drive.google.com/drive/folders/1-A_ZJXsaefdWOUgYJfbll7euEAQQsrTo");
-  assert.equal(jan02Tgt.notes, "Confirm the caption price ($295 vs $330) and the ticket link in bio. Original ClickUp date: 16 Jan 2027.");
+  assert.equal(jan02Tgt.notes, "Ready to publish. Standard post-Early Bird price is $295. ManyChat ROOMS and LEADER ticket link -> https://www.thegivingtable.com.au/leaders-of-our-pack-2027 are verified live. Original ClickUp date: 16 Jan 2027.");
 
   // Verify Fri 25 Dec 2026 through Tue 12 Jan 2027 keep daily TGT Trial Reel placeholders at 1:00 pm
   for (let day = new Date(Date.UTC(2026, 11, 25)); day <= new Date(Date.UTC(2027, 0, 12)); day.setUTCDate(day.getUTCDate() + 1)) {
@@ -520,8 +522,8 @@ test("calendar data, output and touched files contain no em dashes or en dashes"
 
 test("holiday holds stay visible even when the task is approved", () => {
   const held = CALENDAR_DATED_EVENTS.filter(event => event.status === "held");
-  assert.equal(held.length, 9);
-  assert.equal(CALENDAR_DATED_EVENTS.filter(event => event.status === "approved").length, 2);
+  assert.equal(held.length, 7);
+  assert.equal(CALENDAR_DATED_EVENTS.filter(event => event.status === "approved").length, 4);
   for (const event of held) {
     const syncedEvents = [{ ...event, status: "approved", status_label: "Approved", notes: "Ready to publish" }];
     const matches = getEventsForDate(event.date, { syncedEvents }).filter(item => item.slot_key === event.slot_key);

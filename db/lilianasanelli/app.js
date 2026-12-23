@@ -1,6 +1,6 @@
-import { loadCalendarFeed, loadCompetitorData, loadReportingPayload } from "./api.js?v=20261222-integrations1";
-import { CONTENT_COLUMNS, DASHBOARD_CONFIG } from "./config.js?v=20261222-integrations1";
-import { renderLineChart } from "./charts.js?v=20261222-integrations1";
+import { loadCalendarFeed, loadCompetitorData, loadReportingPayload } from "./api.js?v=20261224-calendar1";
+import { CONTENT_COLUMNS, DASHBOARD_CONFIG } from "./config.js?v=20261224-calendar1";
+import { renderLineChart } from "./charts.js?v=20261224-calendar1";
 import {
   CALENDAR_BRANDS,
   CALENDAR_SLOTS,
@@ -10,7 +10,7 @@ import {
   matchPublishedPostsForDate,
   parseMonthKey,
   shiftMonth,
-} from "./calendar.js?v=20261224-holds1";
+} from "./calendar.js?v=20261224-calendar1";
 import {
   addDays,
   aggregateManychatActivity,
@@ -30,7 +30,7 @@ import {
   sumRowsInRange,
   toDateKey,
   valueChange,
-} from "./metrics.js?v=20261222-integrations1";
+} from "./metrics.js?v=20261224-calendar1";
 
 const numberFormat = new Intl.NumberFormat("en-AU");
 const percentFormat = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 1 });
