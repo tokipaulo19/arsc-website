@@ -297,6 +297,9 @@ select, input[type="date"], input[type="search"] { width: 100%; min-height: 43px
 .calendar-pill-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .calendar-pill.is-status-placeholder,
 .rundown-slot-pill.is-status-placeholder { opacity: 0.72; border-style: dashed; border-color: rgba(23, 19, 21, 0.45); }
+.calendar-status-swatch.is-status-held,
+.calendar-pill.is-status-held,
+.rundown-slot-pill.is-status-held { background: #fff1ce; color: #713e00; border-color: #a85b00; opacity: 1; }
 .calendar-pill.is-status-approved,
 .rundown-slot-pill.is-status-approved { opacity: 1; border-color: #ffffff; box-shadow: 0 0 0 1.5px #17633a; }
 .calendar-pill.is-status-scheduled,

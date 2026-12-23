@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&amp;family=Montserrat:wght@600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261222-integrations1">
+  <link rel="stylesheet" href="styles.css?v=20261224-holds1">
 </head>
 <body>
   <a class="skip-link" href="#dashboardContent">Skip to dashboard content</a>
@@ -181,11 +181,11 @@
 
         <section id="calendarSyncBanner" class="data-truth calendar-notice" aria-labelledby="calendarSyncTitle">
           <div>
-            <span id="calendarSyncBadge" class="truth-badge">Placeholder cadence · ClickUp sync ready</span>
-            <h3 id="calendarSyncTitle">Showing placeholder weekly slots until ClickUp is connected.</h3>
-            <p id="calendarSyncDescription">Once synced with ClickUp, each post will pull live task titles, approval statuses, direct ClickUp links, and asset folder links.</p>
+            <span id="calendarSyncBadge" class="truth-badge">Verified calendar entries</span>
+            <h3 id="calendarSyncTitle">Dated posts are shown alongside weekly placeholders.</h3>
+            <p id="calendarSyncDescription">Open a dated post for its review notes and links. Weekly placeholders are unconfirmed.</p>
           </div>
-          <span class="connection-label" id="calendarSyncPill">Placeholder</span>
+          <span class="connection-label" id="calendarSyncPill">Saved entries</span>
         </section>
 
         <div class="calendar-toolbar">
@@ -207,6 +207,7 @@
           <div id="calendarLegend" class="calendar-legend" aria-label="Schedule item key"></div>
           <div id="calendarStatusLegend" class="calendar-status-legend" aria-label="Post status key">
             <span class="calendar-status-item"><span class="calendar-status-swatch is-status-placeholder" aria-hidden="true"></span>Placeholder</span>
+            <span class="calendar-status-item"><span class="calendar-status-swatch is-status-held" aria-hidden="true">!</span>Held</span>
             <span class="calendar-status-item"><span class="calendar-status-swatch is-status-approved" aria-hidden="true">✓</span>Approved / Ready</span>
             <span class="calendar-status-item"><span class="calendar-status-swatch is-status-scheduled" aria-hidden="true"><span class="calendar-pill-dot"></span></span>Scheduled</span>
             <span class="calendar-status-item"><span class="calendar-status-swatch is-status-posted" aria-hidden="true">✓</span>Live</span>
@@ -250,6 +251,6 @@
     <div id="calendarDayBody" class="calendar-day-body"></div>
   </dialog>
 
-  <script type="module" src="app.js?v=20261222-integrations1"></script>
+  <script type="module" src="app.js?v=20261224-holds1"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@ import {
   matchPublishedPostsForDate,
   parseMonthKey,
   shiftMonth,
-} from "./calendar.js?v=20261222-integrations1";
+} from "./calendar.js?v=20261224-holds1";
 import {
   addDays,
   aggregateManychatActivity,
@@ -853,7 +853,7 @@ function renderCalendarPillIcon(status) {
 }
 
 function calendarPillStatusClass(status) {
-  return ["posted", "approved", "scheduled"].includes(status)
+  return ["posted", "approved", "scheduled", "held"].includes(status)
     ? `is-status-${status}`
     : "is-status-placeholder";
 }
@@ -906,15 +906,12 @@ function renderCalendar() {
   const todayKey = reportingDate(DASHBOARD_CONFIG.calendarTimezone);
   const synced = isClickupCalendarSynced();
   const clickupErrored = state.calendarFeed.source === "clickup" && state.calendarFeed.status === "error";
-  byId("calendarSyncBadge").textContent = synced ? "ClickUp synced" : clickupErrored ? "ClickUp fallback · verified cadence shown" : "Placeholder cadence · ClickUp sync ready";
-  byId("calendarSyncTitle").textContent = synced
-    ? "Live publishing calendar synced from ClickUp."
-    : clickupErrored
-      ? "ClickUp sync is temporarily unavailable. Showing verified posts and weekly placeholders."
-      : "Showing placeholder weekly slots until ClickUp is connected.";
-  byId("calendarSyncPill").textContent = synced ? "Connected" : clickupErrored ? "Sync error" : "Placeholder";
-  byId("calendarSyncPill").classList.toggle("is-connected", synced);
-  byId("calendarSyncBanner").classList.toggle("is-verified", synced);
+  byId("calendarSyncBadge").textContent = "Verified calendar entries";
+  byId("calendarSyncTitle").textContent = "Dated posts are shown alongside weekly placeholders.";
+  byId("calendarSyncDescription").textContent = clickupErrored
+    ? "ClickUp data is unavailable. Showing saved entries. Open a held post for its blocker."
+    : "Open a dated post for its review notes and links. Weekly placeholders are unconfirmed.";
+  byId("calendarSyncPill").textContent = synced ? "ClickUp data loaded" : "Saved entries";
 
   const monthsToRender = [];
   for (let offset = 0; offset < state.calendar.spanMonths; offset += 1) {
