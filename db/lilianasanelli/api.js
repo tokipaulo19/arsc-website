@@ -1,4 +1,4 @@
-import { DASHBOARD_CONFIG } from "./config.js?v=20261224-calendar4";
+import { DASHBOARD_CONFIG } from "./config.js?v=20261224-calendar5";
 
 export function parseCSV(text) {
   const rows = [];

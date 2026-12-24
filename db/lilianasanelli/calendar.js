@@ -116,8 +116,10 @@ export const CALENDAR_SLOTS = Object.freeze([
 
 const SLOT_BY_KEY = new Map(CALENDAR_SLOTS.map((slot) => [slot.slot_key, slot]));
 
-// Date-specific verified calendar entries (posted, Jess-scheduled, and approved).
+// Date-specific verified calendar entries (posted, Jess-scheduled, held, and approved).
 // These replace the recurring placeholder slot with the same slot_key on that date.
+// Note: 3 future polls (Relationships, Outgrowing Friendships, Decision Fatigue) have
+// updated clean frames ready for when their paired grid posts are approved.
 export const CALENDAR_DATED_EVENTS = Object.freeze([
   {
     id: "2026-12-20:tgt-grid",
@@ -170,15 +172,16 @@ export const CALENDAR_DATED_EVENTS = Object.freeze([
     id: "2026-12-22:tgt-poll",
     date: "2026-12-22",
     slot_key: "tgt-poll",
-    label: "TGT Poll: Held",
+    label: "TGT Poll: Approved",
     title: "TGT Evening Poll (Networking to Give vs Networking to Get)",
     channel: "Instagram Story Poll",
     time: "5:00 pm",
     sort_minutes: 1020,
-    status: "held",
-    status_label: "Held",
-    notes: "Overdue. Awaiting Nico's call (post or drop).",
+    status: "approved",
+    status_label: "Ready to publish",
+    notes: "Ready to publish. New portrait frame is ready. Cleared from hold; confirm whether to post retroactively or drop.",
     clickup_url: "https://app.clickup.com/t/14z97xgph7d",
+    assets_url: "https://drive.google.com/file/d/1Xn5AcRetPEsz5vIguxur6eNCZ1ivQYTV/view",
     source: "clickup",
   },
   {
@@ -284,6 +287,21 @@ export const CALENDAR_DATED_EVENTS = Object.freeze([
     source: "clickup",
   },
   {
+    id: "2026-12-26:tgt-trial-reel",
+    date: "2026-12-26",
+    slot_key: "tgt-trial-reel",
+    label: "TGT Trial Reel: Approved",
+    title: "3 Ways to Give (Trial Reel, Hook A)",
+    channel: "Instagram Trial Reel",
+    time: "1:00 pm",
+    sort_minutes: 780,
+    status: "approved",
+    status_label: "Ready to publish",
+    notes: "Ready to publish. Evergreen TGT Trial Reel (Hook A) on @givingtablebylilianasanelli (Instagram only, Facebook share turned off).",
+    assets_url: "https://drive.google.com/drive/folders/1yRWLJi-h1RJlFwNh4pxlk_D4zY5Fyl-N",
+    source: "clickup",
+  },
+  {
     id: "2026-12-26:peg-grid",
     date: "2026-12-26",
     slot_key: "peg-grid",
@@ -329,6 +347,21 @@ export const CALENDAR_DATED_EVENTS = Object.freeze([
     notes: "Ready to publish. Standard post-Early Bird price is $295. ManyChat ROOMS -> https://www.thegivingtable.com.au/leaders-of-our-pack-2027 is verified live. Original ClickUp date: 2 Jan 2027.",
     clickup_url: "https://app.clickup.com/t/14z97xgpm25",
     assets_url: "https://drive.google.com/drive/folders/1o-QTXzPrV6YewDYQvNWGf9NLCeUQTpkT",
+    source: "clickup",
+  },
+  {
+    id: "2026-12-27:tgt-trial-reel",
+    date: "2026-12-27",
+    slot_key: "tgt-trial-reel",
+    label: "TGT Trial Reel: Approved",
+    title: "3 Ways to Give (Trial Reel, Hook B)",
+    channel: "Instagram Trial Reel",
+    time: "1:00 pm",
+    sort_minutes: 780,
+    status: "approved",
+    status_label: "Ready to publish",
+    notes: "Ready to publish. Evergreen TGT Trial Reel (Hook B) on @givingtablebylilianasanelli (Instagram only, Facebook share turned off).",
+    assets_url: "https://drive.google.com/drive/folders/1yRWLJi-h1RJlFwNh4pxlk_D4zY5Fyl-N",
     source: "clickup",
   },
   {
@@ -393,6 +426,22 @@ export const CALENDAR_DATED_EVENTS = Object.freeze([
     notes: "Ready to publish. Standard post-Early Bird price is $295. ManyChat ROOMS and LEADER ticket link -> https://www.thegivingtable.com.au/leaders-of-our-pack-2027 are verified live. Original ClickUp date: 16 Jan 2027.",
     clickup_url: "https://app.clickup.com/t/14z97xgpm29",
     assets_url: "https://drive.google.com/drive/folders/1-A_ZJXsaefdWOUgYJfbll7euEAQQsrTo",
+    source: "clickup",
+  },
+  {
+    id: "2027-01-03:tgt-grid",
+    date: "2027-01-03",
+    slot_key: "tgt-grid",
+    label: "TGT Grid: Approved",
+    title: "LOOP: They Sit at Your Table Carousel",
+    channel: "Instagram Carousel",
+    time: "7:00 am",
+    sort_minutes: 420,
+    status: "approved",
+    status_label: "Ready to publish",
+    notes: "Ready to publish. 4 verified slides. Pricing confirmed at $295 standard / $5,000 VIP.",
+    clickup_url: "https://app.clickup.com/t/14z97xgpm1z",
+    assets_url: "https://drive.google.com/drive/folders/1viTwacAmfByymRFxyOb8w9CDTxG2F4ui",
     source: "clickup",
   },
   {
